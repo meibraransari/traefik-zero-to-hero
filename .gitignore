@@ -6,7 +6,9 @@
 # Generated TLS certificates (Chapter 14)
 examples/14-custom-ssl-and-mtls/certs/
 
-# Logs & OS files
+# Logs, Python cache & OS files
 *.log
+__pycache__/
+*.py[cod]
 .DS_Store
 Thumbs.db

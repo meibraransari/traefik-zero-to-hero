@@ -89,7 +89,6 @@ kubectl delete -f 01-gateway.yaml
 - 📄 [`01-gateway.yaml`](./01-gateway.yaml) — `GatewayClass` and `Gateway` definitions
 - 📄 [`02-httproute.yaml`](./02-httproute.yaml) — `HTTPRoute` with path and header matching
 - 📄 [`03-ingress-nginx-migration.yaml`](./03-ingress-nginx-migration.yaml) — Existing NGINX `Ingress` manifest handled natively by Traefik
-- 🔒 [`.env.example`](./.env.example)
 
 ---
 
