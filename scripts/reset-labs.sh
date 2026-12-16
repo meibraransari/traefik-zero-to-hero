@@ -10,7 +10,7 @@ CONTAINERS=(
   postgres redis prometheus jaeger grafana
   authelia protected-whoami secure-app crowdsec whoami-target
   app-brotli app-v1 app-v2 app-api app-web tap-collector
-  primary-app backup-app
+  primary-app backup-app spa-api error-page-service
 )
 
 echo "Cleaning up any leftover Traefik lab containers..."

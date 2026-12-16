@@ -1,0 +1,40 @@
+http:
+  middlewares:
+    # 1. CORS headers for frontend SPAs (React / Vue / Next.js)
+    cors-headers:
+      headers:
+        accessControlAllowMethods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+          - OPTIONS
+        accessControlAllowHeaders:
+          - Authorization
+          - Content-Type
+        accessControlAllowOriginList:
+          - "https://app.example.com"
+          - "http://localhost:3000"
+        accessControlMaxAge: 3600
+        addVaryHeader: true
+
+    # 2. Canonical www -> apex domain redirect
+    www-redirect:
+      redirectRegex:
+        regex: "^https?://www\\.(.+)"
+        replacement: "https://${1}"
+        permanent: true
+
+    # 3. Concurrency cap (max simultaneous active requests per client IP)
+    limit-concurrent:
+      inFlightReq:
+        amount: 10
+
+    # 4. Custom HTML error pages when backend returns 404 or 502-504
+    custom-errors:
+      errors:
+        status:
+          - "404"
+          - "502-504"
+        service: error-page-svc@docker
+        query: "/{status}.html"

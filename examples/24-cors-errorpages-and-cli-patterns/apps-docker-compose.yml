@@ -1,0 +1,25 @@
+name: ch24-apps
+
+services:
+  spa-api:
+    image: "traefik/whoami"
+    container_name: "spa-api"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.spa-api.entrypoints=web"
+      - "traefik.http.routers.spa-api.rule=Host(`spa-api.$MY_DOMAIN`)"
+      - "traefik.http.routers.spa-api.middlewares=custom-errors@file,cors-headers@file,limit-concurrent@file"
+
+  error-page-service:
+    image: "nginx:alpine"
+    container_name: "error-page-service"
+    volumes:
+      - "./error-pages:/usr/share/nginx/html:ro"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.services.error-page-svc.loadbalancer.server.port=80"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

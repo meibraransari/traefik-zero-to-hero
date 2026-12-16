@@ -107,4 +107,4 @@ kubectl delete -f 01-gateway.yaml
 
 ---
 
-[⬅️ Chapter 22 — Kubernetes IngressRoute](../22-kubernetes-ingressroute/README.md) | [🏠 Master Index](../../README.md)
+[⬅️ Chapter 22 — Kubernetes IngressRoute](../22-kubernetes-ingressroute/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 24 — Web Middlewares & CLI Patterns](../24-cors-errorpages-and-cli-patterns/README.md)

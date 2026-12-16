@@ -64,12 +64,17 @@ Follow the curriculum in order—from **Concepts & Easy Local Labs** → **SSL &
 | **22** | ☸️ **Kubernetes (K3s) & CRDs** | Translating Docker labels to Kubernetes `IngressRoute`, `Middleware` (`traefik.io/v1alpha1`) & `Secret` | [📖 Read Chapter 22](./examples/22-kubernetes-ingressroute/README.md) |
 | **23** | 🧭 **K8s Gateway API & NGINX Migration** | Kubernetes Gateway API (`v1.7`) and zero-rewrite `kubernetesIngressNGINX` provider | [📖 Read Chapter 23](./examples/23-kubernetes-gateway-api-and-nginx-migration/README.md) |
 
+### 🧩 Stage 7: Extra Web Middlewares & Cross-Repo Patterns
+| # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
+|---|---------|-------------------|----------------------------------|
+| **24** | 🌐 **CORS, ErrorPages, InFlightReq & CLI Flags** | SPA CORS headers, `redirectRegex`, custom error pages, `inFlightReq`, CLI flags, Swarm & `/plugins-local` | [📖 Read Chapter 24](./examples/24-cors-errorpages-and-cli-patterns/README.md) |
+
 ---
 
 ## ⚡ Prerequisites & First-Time Lab Setup
 
 ### 1. Required for All Local Labs (No Domain Needed!)
-Chapters **00–04, 06, 09–13, 15–20** run **100% locally** on `127.0.0.1` using `curl -H "Host: ..."` or `/etc/hosts`:
+Chapters **00–04, 06, 09–13, 15–20, 24** run **100% locally** on `127.0.0.1` using `curl -H "Host: ..."` or `/etc/hosts`:
 - 🐳 **Docker & Docker Compose** installed and running
 - 🔧 **`curl`** (for testing routes from your terminal)
 
