@@ -15,6 +15,13 @@ While this guide focuses heavily on Docker Compose, Traefik is the default Ingre
 
 ---
 
+## 🖼️ Architecture Diagram
+
+![Traefik Kubernetes CRD Architecture](../../images/traefik_kubernetes_crd.jpg)
+> **Diagram Explanation:** Traefik watches the Kubernetes API Server for `traefik.io/v1alpha1` CRDs (`IngressRoute` and `Middleware`) and routes incoming cluster traffic to `whoami-service` across multiple application pods.
+
+---
+
 ## 🏗️ Kubernetes Routing Flow
 
 ```

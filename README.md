@@ -23,7 +23,7 @@ Follow the curriculum in order—from **Concepts & Easy Local Labs** → **SSL &
 | **01** | 🐳 **Routing to Docker Containers** | Socket auto-discovery, `exposedByDefault: false`, `traefik_net` & container labels | [📖 Read Chapter 01](./examples/01-docker-routing/README.md) |
 | **02** | 📊 **Traefik Dashboard & Live Inspection** | `api@internal` workflow, every UI tab (Routers, Services, Middlewares, Certificates), REST API | [📖 Read Chapter 02](./examples/02-traefik-dashboard/README.md) |
 | **03** | 🖥️ **Routing to Local IP Addresses** | Hot-reloading File Provider (`dynamic_conf`), `loadBalancer` for LAN/NAS/VMs & host apps | [📖 Read Chapter 03](./examples/03-local-ip-routing/README.md) |
-| **04** | 🔑 **Middlewares & BasicAuth** | Password hashing (`htpasswd`), authentication middleware, middleware chaining | [📖 Read Chapter 04](./examples/04-middlewares-basicauth/README.md) |
+| **04** | 🔑 **Middlewares: BasicAuth, StripPrefix & WebSockets** | Password hashing (`htpasswd`), `PathPrefix` + `StripPrefix` API gateway & WebSockets | [📖 Read Chapter 04](./examples/04-middlewares-basicauth/README.md) |
 
 ### 🔵 Stage 2: SSL/TLS & Production Essentials (Easy → Intermediate)
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
@@ -87,6 +87,8 @@ docker network create traefik_net
 
 > ⚠️ **Golden Rule Before Switching Chapters:**
 > Every chapter runs its own `traefik` container on ports `80` / `443`. **Always run `docker compose -f <file> down`** at the end of a chapter before starting the next chapter—otherwise Docker will say `port is already allocated` or `container name "/traefik" is already in use`!
+>
+> *(Stuck with leftover containers? Run our one-command cleanup helper: `./scripts/reset-labs.sh` on Linux/macOS or `.\scripts\reset-labs.ps1` on Windows PowerShell.)*
 
 ---
 

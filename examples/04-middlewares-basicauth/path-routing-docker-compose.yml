@@ -1,0 +1,27 @@
+name: ch04-path-routing
+
+services:
+  api-users:
+    image: "traefik/whoami"
+    container_name: "api-users"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.api-users.entrypoints=web"
+      - "traefik.http.routers.api-users.rule=Host(`api.$MY_DOMAIN`) && PathPrefix(`/users`)"
+      - "traefik.http.routers.api-users.middlewares=strip-users"
+      - "traefik.http.middlewares.strip-users.stripprefix.prefixes=/users"
+
+  api-orders:
+    image: "traefik/whoami"
+    container_name: "api-orders"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.api-orders.entrypoints=web"
+      - "traefik.http.routers.api-orders.rule=Host(`api.$MY_DOMAIN`) && PathPrefix(`/orders`)"
+      - "traefik.http.routers.api-orders.middlewares=strip-orders"
+      - "traefik.http.middlewares.strip-orders.stripprefix.prefixes=/orders"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

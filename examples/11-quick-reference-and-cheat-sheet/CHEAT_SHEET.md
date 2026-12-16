@@ -141,3 +141,63 @@ curl -s http://<TRAEFIK_SERVER_IP>:8080/api/http/routers | python -m json.tool
 curl -s http://<TRAEFIK_SERVER_IP>:8080/api/http/services | python -m json.tool
 curl -s http://<TRAEFIK_SERVER_IP>:8080/api/http/middlewares | python -m json.tool
 ```
+
+---
+
+## 5. Traefik v3.6 – v3.8 Advanced Patterns
+
+### Multi-Layer Routing (`parentRefs`, v3.6+)
+```yaml
+http:
+  routers:
+    parent:
+      entryPoints: [websecure]
+      rule: "Host(`app.example.com`)"
+      middlewares: [auth-mw]
+    child-api:
+      rule: "PathPrefix(`/api`)"
+      parentRefs: ["parent"]
+      service: api-svc
+```
+
+### Service Middlewares (v3.7+) & Native `tap` Middleware (v3.8+)
+```yaml
+http:
+  middlewares:
+    tap-audit:
+      tap:
+        request:
+          service: audit-svc
+          path: /req
+        response:
+          service: audit-svc
+          path: /resp
+  services:
+    api-svc:
+      loadBalancer:
+        servers:
+          - url: "http://app:80"
+      middlewares: [service-header-mw]
+```
+
+### Resilience (`failover`, Status-Code `retry`, `circuitBreaker`)
+```yaml
+http:
+  middlewares:
+    retry-5xx:
+      retry:
+        attempts: 3
+        initialInterval: "100ms"
+        status: [502, 503, 504]
+    cb-errors:
+      circuitBreaker:
+        expression: "ResponseCodeRatio(500, 600, 0, 600) > 0.3"
+  services:
+    ha-svc:
+      failover:
+        service: primary-svc
+        fallback: backup-svc
+        healthCheck:
+          interval: "5s"
+          timeout: "2s"
+```

@@ -15,6 +15,13 @@ Traefik v3 introduces native support for **Tailscale**. This allows Traefik to a
 
 ---
 
+## 🖼️ Architecture Diagram
+
+![Traefik Tailscale Zero-Trust Architecture](../../images/traefik_tailscale.jpg)
+> **Diagram Explanation:** Authorized devices on your WireGuard Tailnet access private services via `*.ts.net` domains while Traefik automatically fetches MagicDNS TLS certificates from `tailscaled.sock` with zero public ports exposed.
+
+---
+
 ## 🏗️ Tailscale VPN Flow
 
 ```

@@ -99,6 +99,9 @@ Then open **`http://127.0.0.1:8080/dashboard/`**:
 - Under **HTTP → Routers → `whoami@docker`**, verify `CertResolver: lets-encr` and the `domains` SAN list (`*.yourdomain.com`).
 - Under **Certificates**, confirm the wildcard certificate (`*.yourdomain.com`) is loaded from `/acme.json`.
 
+> ☁️ **Cloudflare "Orange Cloud" Proxy Tip:**
+> If you enable Cloudflare's orange-cloud proxy, set Cloudflare's **SSL/TLS encryption mode** to **Full (Strict)** (never *Flexible*, which causes an infinite `301` redirect loop with Traefik's HTTP→HTTPS redirect). Also configure `forwardedHeaders.trustedIPs` on `websecure` (see [Chapter 08](../08-production-ready-stack/README.md)) so Traefik logs and middlewares see real visitor IPs instead of Cloudflare's proxy IPs.
+
 **4. Teardown**
 ```bash
 docker compose -f whoami-docker-compose.yml down

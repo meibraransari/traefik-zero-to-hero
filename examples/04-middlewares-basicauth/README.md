@@ -1,6 +1,6 @@
-# 🔑 Chapter 04 — Middlewares (BasicAuth)
+# 🔑 Chapter 04 — Middlewares (BasicAuth, StripPrefix & WebSockets)
 
-Middlewares are pieces of logic that modify a request before it hits your service. The most common middleware is **BasicAuth**, which places a username/password prompt in front of an application.
+Middlewares are pieces of logic that modify a request before it hits your service. In this chapter, you'll master **BasicAuth** (password protection), **PathPrefix + StripPrefix** (hosting multiple microservices under one domain), and **WebSockets** (supported automatically by Traefik!).
 
 
 ---
@@ -69,6 +69,18 @@ labels:
   - "traefik.http.middlewares.auth-middleware.basicauth.usersfile=/users_credentials"
 ```
 
+### Step 3 — Path Routing (`PathPrefix`), `StripPrefix` & WebSockets
+When hosting multiple APIs under **one domain** (`api.example.com/users` and `api.example.com/orders`), backends usually expect `/` instead of `/users`. Combine `PathPrefix` with `StripPrefix`:
+```yaml
+labels:
+  - "traefik.enable=true"
+  - "traefik.http.routers.api-users.entrypoints=web"
+  - "traefik.http.routers.api-users.rule=Host(`api.$MY_DOMAIN`) && PathPrefix(`/users`)"
+  - "traefik.http.routers.api-users.middlewares=strip-users"
+  - "traefik.http.middlewares.strip-users.stripprefix.prefixes=/users"
+```
+> 💡 **WebSockets (`ws://` / `wss://`):** Traefik v3 supports WebSocket upgrades (`Connection: Upgrade`, `Upgrade: websocket`) **automatically out of the box**—no extra middleware or Nginx-style `proxy_set_header` boilerplate is required!
+
 ---
 
 ## 🚀 Demo Time: Step-by-Step Practical
@@ -95,13 +107,23 @@ curl -i -u admin:password -H "Host: whoami.example.com" http://127.0.0.1
 ```
 *(Or open `http://whoami.example.com` in your browser if `/etc/hosts` maps `whoami.example.com` to `127.0.0.1`.)*
 
-**3. 🔍 Inspect in Traefik Dashboard**
-Open **`http://127.0.0.1:8080/dashboard/`**:
-- Go to **HTTP → Middlewares** and confirm **`auth-middleware@docker`** is listed with type `BasicAuth`.
-- Go to **HTTP → Routers**, click **`whoami@docker`**, and inspect the visual pipeline diagram showing `auth-middleware` sitting right between the Router and the `whoami` Service!
-
-**4. Teardown**
+**3. Try Part 2: Path Routing & `StripPrefix` (Single-Domain API Gateway)**
+Start the multi-service path stack (`path-routing-docker-compose.yml`):
 ```bash
+docker compose -f path-routing-docker-compose.yml up -d
+curl -H "Host: api.example.com" http://127.0.0.1/users/profile
+curl -H "Host: api.example.com" http://127.0.0.1/orders/42
+```
+**Output Expectation:** Look at the first line of `whoami`'s response—`/users/profile` arrives at `api-users` as `GET /profile HTTP/1.1` (and `/orders/42` arrives at `api-orders` as `GET /42 HTTP/1.1`), proving Traefik stripped the prefix cleanly!
+
+**4. 🔍 Inspect in Traefik Dashboard**
+Open **`http://127.0.0.1:8080/dashboard/`**:
+- Go to **HTTP → Middlewares** and confirm **`auth-middleware@docker`**, **`strip-users@docker`** (`StripPrefix`), and **`strip-orders@docker`** are all listed.
+- Go to **HTTP → Routers**, click **`whoami@docker`** or **`api-users@docker`**, and inspect the visual pipeline diagram!
+
+**5. Teardown**
+```bash
+docker compose -f path-routing-docker-compose.yml down
 docker compose -f whoami-docker-compose.yml down
 docker compose -f traefik-docker-compose.yml down
 ```
@@ -114,6 +136,7 @@ docker compose -f traefik-docker-compose.yml down
 - 🐳 [`traefik-docker-compose.yml`](./traefik-docker-compose.yml) — Basic Traefik setup
 - 🐳 [`whoami-docker-compose.yml`](./whoami-docker-compose.yml) — Test app protected by inline labels
 - 🐳 [`nginx-docker-compose.yml`](./nginx-docker-compose.yml) — Test app protected by `users_credentials` file
+- 🐳 [`path-routing-docker-compose.yml`](./path-routing-docker-compose.yml) — Multi-service `PathPrefix` + `StripPrefix` API gateway lab
 - 🔒 [`.env.example`](./.env.example)
 
 ---

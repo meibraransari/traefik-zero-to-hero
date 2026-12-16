@@ -90,6 +90,7 @@ htpasswd -Bbn admin 'YourStrongPassword' > users_credentials
 - **Add IP AllowList:** Chain `ipAllowList` before `basicAuth` (`middlewares=dashboard-ip,dashboard-auth`) so only your VPN/LAN IPs can reach the login prompt.
 - **Zero Public Exposure (SSH Tunnel):** Keep `api.insecure: true` bound only to localhost (`"127.0.0.1:8080:8080"` in Compose) and open it via `ssh -L 8080:127.0.0.1:8080 user@your-vps`.
 - **SSO / 2FA:** Protect `api@internal` with Authelia ForwardAuth (see [Chapter 14](../14-sso-forwardauth-authelia/README.md)).
+- **Behind Cloudflare Proxy ("Orange Cloud"):** Always set Cloudflare SSL/TLS mode to **Full (Strict)** (avoiding redirect loops) and uncomment `forwardedHeaders.trustedIPs` in [`traefik.yml`](./traefik.yml) so `ipAllowList`, `rateLimit`, and `accessLog` record real visitor IPs.
 
 ### 5. What's Inside the Traefik v3.8 Dashboard?
 - **Overview:** Active EntryPoints (`:80`, `:443`), provider health, and HTTP/TCP/UDP summary cards.

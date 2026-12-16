@@ -19,6 +19,13 @@ Traefik v3.6 through v3.8 ("Salers") introduced major architectural upgrades for
 
 ---
 
+## 🖼️ Architecture Diagram
+
+![Traefik v3.8 Multi-Layer Routing, Service Middlewares & Tap](../../images/traefik_v38_multilayer_tap.jpg)
+> **Diagram Explanation:** Shows a parent router (`parent-portal`) matching `Host(\`v38.example.com\`)`, delegating via `parentRefs` to child routers (`child-api` with `tap` auditing and `child-web`), and applying a service-level middleware directly on `api-service`.
+
+---
+
 ## 🏗️ Multi-Layer Routing + Service Middlewares + Tap Flow
 
 ```

@@ -18,6 +18,13 @@ Production environments need both **high availability** when backends misbehave 
 
 ---
 
+## 🖼️ Architecture Diagram
+
+![Traefik v3.8 Resilience & Docker Socket Proxy](../../images/traefik_resilience_socket_proxy.jpg)
+> **Diagram Explanation:** Traefik connects read-only through `docker-socket-proxy` (`tcp://socket-proxy:2375`) and protects upstreams using `retry` (`502/503/504`), `circuitBreaker`, and an active `healthCheck` `failover` between `primary-svc` and `backup-svc`.
+
+---
+
 ## 🏗️ Hardened Resilience Architecture
 
 ```

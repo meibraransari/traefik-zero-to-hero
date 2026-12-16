@@ -13,6 +13,13 @@ In Traefik v3.8, Kubernetes support goes well beyond `IngressRoute` CRDs. Traefi
 
 ---
 
+## 🖼️ Architecture Diagram
+
+![Traefik Kubernetes Gateway API & Ingress NGINX Migration](../../images/traefik_k8s_gateway_nginx.jpg)
+> **Diagram Explanation:** Traefik v3.8 unifies modern Kubernetes Gateway API resources (`GatewayClass`, `Gateway`, `HTTPRoute`) and legacy `Ingress` manifests containing `nginx.ingress.kubernetes.io/*` annotations inside one proxy controller.
+
+---
+
 ## 🏗️ Gateway API vs Ingress NGINX Provider Flow
 
 ```
