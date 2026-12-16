@@ -1,3 +1,5 @@
+name: ch14-mtls
+
 services:
   secure-app:
     image: traefik/whoami

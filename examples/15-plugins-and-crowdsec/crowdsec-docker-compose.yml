@@ -1,3 +1,5 @@
+name: ch15-crowdsec
+
 services:
   crowdsec:
     image: crowdsecurity/crowdsec:latest

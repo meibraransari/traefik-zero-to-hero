@@ -1,3 +1,5 @@
+name: ch21-traefik-v38
+
 services:
   traefik:
     image: "traefik:v3.8.2"

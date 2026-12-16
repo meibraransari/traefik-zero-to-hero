@@ -1,3 +1,5 @@
+name: ch01-nginx
+
 services:
   nginx:
     image: "nginx:latest"

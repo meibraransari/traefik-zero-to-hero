@@ -1,3 +1,5 @@
+name: ch08-ratelimit-app
+
 services:
   api-service:
     image: "traefik/whoami"

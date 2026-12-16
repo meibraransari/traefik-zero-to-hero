@@ -1,3 +1,5 @@
+name: ch12-observability
+
 services:
   prometheus:
     image: prom/prometheus:latest

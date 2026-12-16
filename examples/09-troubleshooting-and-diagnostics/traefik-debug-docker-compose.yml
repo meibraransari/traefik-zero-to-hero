@@ -1,3 +1,5 @@
+name: ch09-traefik-debug
+
 services:
   traefik-debug:
     image: "traefik:v3.8.2"

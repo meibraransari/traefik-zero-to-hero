@@ -1,3 +1,5 @@
+name: ch13-authelia
+
 services:
   authelia:
     image: "authelia/authelia:latest"

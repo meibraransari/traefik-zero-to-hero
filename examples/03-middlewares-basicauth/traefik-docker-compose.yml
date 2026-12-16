@@ -1,3 +1,5 @@
+name: ch03-traefik
+
 services:
   traefik:
     image: "traefik:v3.8.2"

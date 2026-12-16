@@ -1,3 +1,5 @@
+name: ch07-apps
+
 services:
   whoami:
     image: "traefik/whoami"

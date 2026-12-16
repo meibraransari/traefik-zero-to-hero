@@ -1,3 +1,5 @@
+name: ch17-canary
+
 services:
   app-v1:
     image: traefik/whoami

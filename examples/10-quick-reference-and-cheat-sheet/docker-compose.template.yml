@@ -2,6 +2,8 @@
 # GENERIC DOCKER APPLICATION TEMPLATE WITH FULL TRAEFIK LABELS
 # ==============================================================================
 
+name: my-app
+
 services:
   app:
     image: "my-app:latest"

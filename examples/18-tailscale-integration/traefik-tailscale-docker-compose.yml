@@ -1,3 +1,5 @@
+name: ch18-traefik-tailscale
+
 services:
   traefik:
     image: traefik:v3.8.2

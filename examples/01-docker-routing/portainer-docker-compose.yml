@@ -1,3 +1,5 @@
+name: ch01-portainer
+
 services:
   portainer:
     image: "portainer/portainer-ce:latest"

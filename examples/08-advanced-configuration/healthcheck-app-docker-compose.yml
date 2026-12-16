@@ -1,3 +1,5 @@
+name: ch08-healthcheck-app
+
 services:
   backend-app:
     image: "traefik/whoami"

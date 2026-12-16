@@ -1,3 +1,5 @@
+name: ch16-app-brotli
+
 services:
   app:
     image: traefik/whoami

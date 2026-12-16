@@ -1,3 +1,5 @@
+name: ch22-traefik-resilience
+
 services:
   socket-proxy:
     image: "tecnativa/docker-socket-proxy:latest"

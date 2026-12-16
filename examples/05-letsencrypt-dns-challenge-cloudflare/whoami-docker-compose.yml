@@ -1,3 +1,5 @@
+name: ch05-whoami
+
 services:
   whoami:
     image: "traefik/whoami"

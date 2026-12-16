@@ -1,3 +1,5 @@
+name: ch01-apache
+
 services:
   apache:
     image: "httpd:latest"
