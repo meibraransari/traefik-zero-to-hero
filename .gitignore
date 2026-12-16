@@ -1,0 +1,12 @@
+# Environment files (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Generated TLS certificates (Chapter 14)
+examples/14-custom-ssl-and-mtls/certs/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

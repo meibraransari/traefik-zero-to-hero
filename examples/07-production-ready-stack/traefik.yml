@@ -7,6 +7,8 @@ accessLog:
 
 api:
   dashboard: true
+  insecure: false
+  debug: false
 
 entryPoints:
   web:

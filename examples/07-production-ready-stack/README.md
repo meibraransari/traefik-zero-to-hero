@@ -41,17 +41,29 @@ This chapter pulls everything together into a **unified production stack**. We w
 
 ---
 
-## ⚙️ Securing the Traefik Dashboard
+## ⚙️ Traefik Dashboard: Modes, Features & Security
 
-Enable the API/Dashboard in `traefik.yml` securely (without `insecure: true`):
+Traefik v3.8 includes a modern **React-based Web UI** (introduced in v3.5) and a dedicated **Certificates View** (introduced in v3.7) served by the built-in `api@internal` service.
+
+### 1. Insecure Mode vs. Secure Production Mode
+
+| Mode | Static Config (`traefik.yml`) | Access URL | When to Use |
+|---|---|---|---|
+| **Insecure (Dev)** | `api.dashboard: true`<br>`api.insecure: true` | `http://<IP>:8080/dashboard/` | Local lab / testing only — **no auth or TLS**! |
+| **Secure (Prod)** | `api.dashboard: true`<br>`api.insecure: false` | `https://traefik.yourdomain.com/dashboard/` | Production — routed via `api@internal` with TLS + BasicAuth / IP AllowList |
+
+### 2. Enable the Secure Dashboard (`traefik.yml`)
+Disable `insecure` mode so port `8080` is **not** exposed publicly:
 
 ```yaml
 api:
   dashboard: true
-  debug: false
+  insecure: false
+  debug: false # Set true only temporarily for /debug/pprof and /debug/vars
 ```
 
-Create a dynamic router for it in `traefik-docker-compose.yml`:
+### 3. Route & Protect `api@internal` (`traefik-docker-compose.yml`)
+Create a dynamic router pointing to `api@internal` behind HTTPS and BasicAuth:
 
 ```yaml
 labels:
@@ -63,6 +75,27 @@ labels:
   - "traefik.http.routers.dashboard.middlewares=dashboard-auth"
   - "traefik.http.middlewares.dashboard-auth.basicauth.usersfile=/users_credentials"
 ```
+
+Generate your own password file before deploying:
+```bash
+htpasswd -Bbn admin 'YourStrongPassword' > users_credentials
+```
+
+> ⚠️ **Important URL & Path Notes:**
+> - With a dedicated subdomain (`Host(\`traefik.$MY_DOMAIN\`)`), visiting `https://traefik.yourdomain.com` automatically redirects `/` to `/dashboard/` and serves `/api/*`.
+> - If you want to host the dashboard under a **subpath** (e.g., `https://example.com/traefik`), use Traefik's `api.basePath: "/traefik"` (requires `insecure: false`) and match `Host(\`example.com\`) && PathPrefix(\`/traefik\`)`.
+> - If you route by path without `basePath` (`PathPrefix(\`/api\`) || PathPrefix(\`/dashboard\`)`), you **must** include the trailing slash (`/dashboard/`), as `/dashboard` without `/` returns `404`.
+
+### 4. Hardening Beyond BasicAuth (Recommended Options)
+- **Add IP AllowList:** Chain `ipAllowList` before `basicAuth` (`middlewares=dashboard-ip,dashboard-auth`) so only your VPN/LAN IPs can reach the login prompt.
+- **Zero Public Exposure (SSH Tunnel):** Keep `api.insecure: true` bound only to localhost (`"127.0.0.1:8080:8080"` in Compose) and open it via `ssh -L 8080:127.0.0.1:8080 user@your-vps`.
+- **SSO / 2FA:** Protect `api@internal` with Authelia ForwardAuth (see [Chapter 13](../13-sso-forwardauth-authelia/README.md)).
+
+### 5. What's Inside the Traefik v3.8 Dashboard?
+- **Overview:** Active EntryPoints (`:80`, `:443`), provider health, and HTTP/TCP/UDP summary cards.
+- **HTTP / TCP / UDP Views:** Inspect every router rule, priority, attached middleware chain, and backend server health—with **Green** (healthy), **Yellow** (warning), and **Red** (error + exact reason) badges.
+- **Certificates View:** Inspect active TLS certificates, SANs, and expiration dates (added in Traefik v3.7+).
+- **REST API Endpoints:** Query live state directly via `/api/overview`, `/api/http/routers`, `/api/http/services`, and `/api/http/middlewares`.
 
 ---
 
