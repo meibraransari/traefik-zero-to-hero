@@ -65,6 +65,15 @@ Traefik and your app containers must share the same Docker bridge network (`trae
   - "traefik.docker.network=traefik_net"
 ```
 
+### 4. Step-by-Step Discovery Workflow (Under the Hood)
+1. You run `docker compose up -d` on an app container (`whoami`).
+2. The Docker daemon emits a `container start` event on `/var/run/docker.sock`.
+3. Traefik checks `traefik.enable=true`, reads the router (`entrypoints`, `rule`) and service (`server.port`) labels, and resolves the container's `traefik_net` IP.
+4. Traefik updates its live routing table in milliseconds—**zero restarts and zero dropped connections**.
+
+### 5. Compose Project Isolation (`name:`)
+Each Compose file in this course sets a distinct top-level `name:` (e.g., `name: ch01-traefik`, `name: ch01-whoami`) so running multiple Compose files in the same folder never triggers Docker's `Found orphan containers` warning.
+
 ---
 
 ## 🚀 Demo Time: Step-by-Step Practical
@@ -85,7 +94,9 @@ curl -H "Host: whoami.example.com" http://127.0.0.1
 ```
 Then open **`http://127.0.0.1:8080/dashboard/`** and check **HTTP → Routers** (`whoami@docker`) and **HTTP → Services** (`whoami@docker`) to see the auto-discovered route and container IP! *(We'll explore every Dashboard screen in depth in Chapter 02.)*
 
-*(Optional)* Try spinning up the other included apps (`nginx-docker-compose.yml`, `apache-docker-compose.yml`, or `portainer-docker-compose.yml`—notice Portainer explicitly sets `loadbalancer.server.port=9000`!).
+*(Optional)* Try these two quick experiments:
+1. Spin up the other included apps (`nginx-docker-compose.yml`, `apache-docker-compose.yml`, or `portainer-docker-compose.yml`—notice Portainer explicitly sets `loadbalancer.server.port=9000`!).
+2. **Test automatic Round-Robin Load Balancing** by scaling `whoami` to 3 replicas (`container_name` must be commented out if scaling, or watch a service scale in the Dashboard): notice in `whoami`'s output that Traefik injects `X-Forwarded-For`, `X-Forwarded-Host`, and `X-Real-Ip` headers so your backend app always knows the original client request details!
 
 **3. What Just Happened?**
 - You sent an HTTP request on Port 80 to your local machine with `Host: whoami.example.com`.

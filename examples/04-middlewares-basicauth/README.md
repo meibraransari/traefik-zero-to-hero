@@ -57,19 +57,25 @@ htpasswd -Bbn admin 'MySecretPassword123' > users_credentials
 docker run --rm httpd:alpine htpasswd -nbB admin 'MySecretPassword123' > users_credentials
 ```
 
-### Step 2 — Define the Middleware
+### Step 2 — Define BasicAuth Middleware & Execution Order ("Onion Model")
 ```yaml
 labels:
   - "traefik.enable=true"
   - "traefik.http.routers.whoami.entrypoints=web"
   - "traefik.http.routers.whoami.rule=Host(`whoami.$MY_DOMAIN`)"
-    # 1. Define the middleware
+    # 1. Attach the middleware to the router (chain multiple with commas: mw1,mw2)
   - "traefik.http.routers.whoami.middlewares=auth-middleware"
-    # 2. Apply it to the router
+    # 2. Define the middleware (reads mounted /users_credentials file)
   - "traefik.http.middlewares.auth-middleware.basicauth.usersfile=/users_credentials"
 ```
+> 💡 **Two Key Middleware Rules:**
+> 1. **Execution Order (Onion Model):** When chaining middlewares (`middlewares=mw1,mw2`), requests pass through **`mw1` → `mw2` → App**, and responses return **`App` → `mw2` → `mw1`**.
+> 2. **Inline Hash Escaping:** If you ever put a password hash directly in a Compose label (`basicauth.users=`) instead of a `usersfile`, double every `$` sign (`$$apr1$$...`) so Docker Compose doesn't treat `$apr1` as an environment variable!
 
 ### Step 3 — Path Routing (`PathPrefix`), `StripPrefix` & WebSockets
+![Traefik PathPrefix and StripPrefix API Gateway](../../images/traefik_path_stripprefix.jpg)
+> **Diagram Explanation:** Traefik routes multiple microservices under a single domain (`api.example.com`) using `Host(...) && PathPrefix(...)` and strips `/users` or `/orders` with `StripPrefix` before the request reaches each backend container.
+
 When hosting multiple APIs under **one domain** (`api.example.com/users` and `api.example.com/orders`), backends usually expect `/` instead of `/users`. Combine `PathPrefix` with `StripPrefix`:
 ```yaml
 labels:
@@ -79,7 +85,9 @@ labels:
   - "traefik.http.routers.api-users.middlewares=strip-users"
   - "traefik.http.middlewares.strip-users.stripprefix.prefixes=/users"
 ```
-> 💡 **WebSockets (`ws://` / `wss://`):** Traefik v3 supports WebSocket upgrades (`Connection: Upgrade`, `Upgrade: websocket`) **automatically out of the box**—no extra middleware or Nginx-style `proxy_set_header` boilerplate is required!
+> 💡 **Rule Priority & WebSockets:**
+> - **Automatic Priority:** Because `Host(\`api.example.com\`) && PathPrefix(\`/users\`)` is longer than `Host(\`api.example.com\`)`, Traefik automatically gives the specific path route higher priority!
+> - **WebSockets (`ws://` / `wss://`):** Traefik v3 supports WebSocket upgrades (`Connection: Upgrade`, `Upgrade: websocket`) **automatically out of the box**—no extra middleware or Nginx-style `proxy_set_header` boilerplate is required!
 
 ---
 

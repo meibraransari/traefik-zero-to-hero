@@ -91,6 +91,13 @@ The Dashboard UI is powered by Traefik's built-in JSON API, which you can also q
 - *(Tip: Setting `api.debug: true` also enables Go profiling endpoints at `/debug/pprof/` and `/debug/vars`.)*
 - *(Subpath hosting: If hosting behind a subpath like `/traefik` in production, set `api.basePath: "/traefik"` with `insecure: false`.)*
 
+### 8. Understanding Provider Suffixes (`@docker`, `@file`, `@internal`)
+In the Dashboard, every Router, Middleware, and Service ends with an `@provider` suffix showing **where it came from**:
+- **`@docker`** — Auto-discovered from Docker container labels (Chapter 01+).
+- **`@file`** — Loaded from `dynamic_conf/*.yml` (Chapter 03+).
+- **`@internal`** — Built into Traefik itself (like `api@internal` for the Dashboard or `web-to-websecure@internal` for HTTP→HTTPS redirects).
+> 💡 Whenever a Docker label references a middleware defined in a `dynamic_conf` YAML file, you must include its suffix (e.g., `middlewares=sec-headers@file`).
+
 ---
 
 ## 🚀 Demo Time: Step-by-Step Practical

@@ -22,17 +22,24 @@ Traefik is a modern HTTP reverse proxy and load balancer made to deploy microser
 
 ---
 
-## 🏗️ The 4 Core Building Blocks of Traefik
+## 🏗️ The 4 Core Building Blocks (+ Providers) of Traefik
+
+Traefik processes every incoming request through four sequential stages, fed continuously by **Providers**:
 
 ```
+               ┌────────────────────────────────────┐
+               │  Providers (Docker, File, K8s...)  │ ◀── Auto-discovers config
+               └─────────────────┬──────────────────┘
+                                 │ (Generates dynamically)
+                                 ▼
 [ Incoming Request (Port 80/443) ]
                │
       ┌────────▼────────┐
-      │   EntryPoint    │ (Listens on ports, e.g. web/websecure)
+      │   EntryPoint    │ (Listens on ports, e.g. web :80 / websecure :443)
       └────────┬────────┘
                │
       ┌────────▼────────┐
-      │     Router      │ (Analyzes rules: Host(`api.app.com`))
+      │     Router      │ (Matches rules: Host(`api.app.com`), TLS termination)
       └────────┬────────┘
                │
       ┌────────▼────────┐
@@ -40,22 +47,26 @@ Traefik is a modern HTTP reverse proxy and load balancer made to deploy microser
       └────────┬────────┘
                │
       ┌────────▼────────┐
-      │    Service      │ (Load balances to actual instances)
+      │    Service      │ (Round-Robin load balances to healthy instances)
       └────────┬────────┘
                │
      ┌─────────┴─────────┐
      ▼                   ▼
-[ Backend 1 ]       [ Backend 2 ] (Your running Docker containers)
+[ Backend 1 ]       [ Backend 2 ] (Your running Docker containers or LAN IPs)
 ```
 
-1. **EntryPoints:** The network ports Traefik listens on (e.g., 80 for HTTP, 443 for HTTPS).
-2. **Routers:** Analyze incoming requests (domains, paths) to route them to the right services.
-3. **Middlewares:** Tweak the requests before sending them to the backend (authentication, headers, rate limiting).
-4. **Services:** The abstraction that forwards requests to actual running server IPs and ports (load balancing).
+0. **Providers (The Discovery Engine):** Connectors (`docker`, `file`, `kubernetesCRD`, `kubernetesGateway`) that watch your infrastructure and feed dynamic routing rules into Traefik automatically.
+1. **EntryPoints:** The network ports Traefik listens on (e.g., `web` on `:80` for HTTP, `websecure` on `:443` for HTTPS, or custom TCP/UDP ports).
+2. **Routers:** Analyze incoming requests (domains, paths, headers, methods) using rules, optionally terminate **TLS (HTTPS)**, and decide which Service handles the request. *(When rules overlap, higher `.priority` or longer rule wins.)*
+3. **Middlewares:** Optional building blocks chained between a Router and a Service to modify requests or responses (BasicAuth, StripPrefix, RateLimit, Redirect, Security Headers).
+4. **Services:** Forward requests to actual backend containers or external LAN IPs, handling **Round-Robin Load Balancing** across multiple replicas and active **Health Checks**.
 
 ---
 
 ## ⚙️ Static vs Dynamic Configuration
+
+![Traefik Static vs Dynamic Configuration Workflow](../../images/traefik_static_vs_dynamic.jpg)
+> **Diagram Explanation:** Traefik separates settings that rarely change (**Static Config** loaded once on startup from `traefik.yml`) from your per-app routing rules (**Dynamic Config** hot-reloaded with zero downtime from Docker labels and `dynamic_conf/*.yml`).
 
 Traefik cleanly separates configuration into two types:
 
@@ -172,14 +183,14 @@ traefik . http . routers . my-app . rule = Host(`app.example.com`)
 ### 6. Common Middleware Labels (`traefik.http.middlewares.<name>.*`)
 | Middleware Type | Example Label | What It Does |
 |---|---|---|
-| **BasicAuth** | `.basicauth.usersfile=/users_credentials` | Prompts for username/password before forwarding (Chapter 03). |
+| **BasicAuth** | `.basicauth.usersfile=/users_credentials` | Prompts for username/password before forwarding (Chapter 04). |
 | **RedirectScheme** | `.redirectscheme.scheme=https` | Redirects HTTP requests to HTTPS (`301`/`302`) (Chapter 06). |
-| **RateLimit** | `.ratelimit.average=100` (plus `.burst=50`) | Blocks excessive traffic spikes with `429 Too Many Requests` (Chapter 08). |
-| **Headers** | `.headers.stsSeconds=31536000` | Injects HSTS, `X-Content-Type-Options`, and custom security headers (Chapter 08). |
-| **StripPrefix** | `.stripprefix.prefixes=/api` | Strips `/api` from the path before forwarding to the backend app. |
-| **IPAllowList** | `.ipallowlist.sourcerange=192.168.1.0/24` | Restricts access to trusted LAN/VPN IPs only. |
-| **ForwardAuth** | `.forwardauth.address=http://authelia:9091/api/authz/forward-auth` | Delegates login/2FA checks to an SSO portal like Authelia (Chapter 13). |
-| **Compress** | `.compress.encodings=zstd,br,gzip` | Compresses responses automatically with Zstd, Brotli, or Gzip (Chapter 16). |
+| **RateLimit** | `.ratelimit.average=100` (plus `.burst=50`) | Blocks excessive traffic spikes with `429 Too Many Requests` (Chapter 09). |
+| **Headers** | `.headers.stsSeconds=31536000` | Injects HSTS, `X-Content-Type-Options`, and custom security headers (Chapter 09). |
+| **StripPrefix** | `.stripprefix.prefixes=/api` | Strips `/api` from the path before forwarding to the backend app (Chapter 04). |
+| **IPAllowList** | `.ipallowlist.sourcerange=192.168.1.0/24` | Restricts access to trusted LAN/VPN IPs only (Chapter 09). |
+| **ForwardAuth** | `.forwardauth.address=http://authelia:9091/api/authz/forward-auth` | Delegates login/2FA checks to an SSO portal like Authelia (Chapter 14). |
+| **Compress** | `.compress.encodings=zstd,br,gzip` | Compresses responses automatically with Zstd, Brotli, or Gzip (Chapter 17). |
 
 > 💡 **Putting It All Together (Typical Production Container):**
 > ```yaml
@@ -206,7 +217,7 @@ Every Docker project in this course uses the same 3-part layout:
 | `<app>-docker-compose.yml` | **Your App Container** — Joins `traefik_net` and adds `traefik.*` labels | Every time you add/update an app (auto-reloaded!) |
 
 ### Testing Domains Locally (Without Buying a Domain)
-You can run Chapters **01–03, 06, 08–12, 14, 16–17, 21–22** on your laptop without owning a real domain:
+You can run Chapters **01–04, 06, 09–13, 15–20** on your laptop without owning a real domain:
 1. **With `curl` (fastest):** `curl -H "Host: whoami.example.com" http://127.0.0.1`
 2. **In a Browser:** Either map `127.0.0.1 whoami.example.com` in `/etc/hosts` (Linux/macOS) or `C:\Windows\System32\drivers\etc\hosts` (Windows), **or** set `MY_DOMAIN=localhost` in `.env` (`*.localhost` resolves to `127.0.0.1` automatically in modern browsers!).
 

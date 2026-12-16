@@ -68,10 +68,19 @@ http:
           - url: "http://192.168.1.50:80" # Replace with your real LAN IP
 ```
 
-### 3. Common Real-World LAN Scenarios
+### 3. Docker Provider vs. File Provider (When to Use Which?)
+| Feature | Docker Provider (`@docker`) | File Provider (`@file`) |
+|---|---|---|
+| **Where rules live** | Container `labels:` | `dynamic_conf/*.yml` files |
+| **Best for** | Docker containers | LAN servers, VMs, NAS, shared TLS/middlewares |
+| **Live reload** | Automatic on container start/stop | Automatic on file save (`watch: true`) |
+| **Cross-referencing** | Can attach `@file` middlewares! | Can define global `tls` & reusable middlewares |
+
+### 4. Common Real-World LAN Scenarios
 - **Load balance across multiple LAN servers:** Add multiple `- url:` lines under `servers:` (`http://192.168.1.50:80`, `http://192.168.1.51:80`).
 - **Route to an app running directly on the Docker host:** Use `url: "http://host.docker.internal:8080"` and add `extra_hosts: ["host.docker.internal:host-gateway"]` to the `traefik` service in Compose (required on Linux).
 - **Route to an HTTPS LAN device with a self-signed cert (Proxmox / TrueNAS / Router):** Define a `serversTransport` with `insecureSkipVerify: true` in your dynamic file and attach `serversTransport: insecure-lan@file` to your `loadBalancer`.
+- **Test Hot-Reload (`watch: true`):** While Traefik is running, edit `router.example.com` inside `dynamic_conf/my-external-app.yml`, save the file, and refresh the Traefik Dashboard (`http://127.0.0.1:8080/dashboard/`)—the rule updates instantly without restarting Traefik!
 
 ---
 
