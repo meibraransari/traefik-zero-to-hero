@@ -63,6 +63,27 @@ Traefik processes every incoming request through four sequential stages, fed con
 
 ---
 
+## 🔌 Types of Traefik Providers (All Discovery Engines)
+
+![Traefik Provider Types Overview](../../images/traefik_providers_overview.jpg)
+> **Diagram Explanation:** Providers are Traefik's built-in connectors that watch your infrastructure and generate dynamic Routers, Middlewares, and Services automatically. Each provider creates its own `@provider` namespace.
+
+| Category | Provider (`traefik.yml`) | How It Discovers Routes | Namespace | Where Covered in This Course |
+|---|---|---|---|---|
+| **Container Engine** | `providers.docker` | Watches `/var/run/docker.sock` (or `docker-socket-proxy`) for container `labels:` | `@docker` | [Ch 01](../01-docker-routing/README.md), [Ch 20](../20-resilience-failover-spiffe-and-security/README.md) |
+| **Container Cluster** | `providers.swarm` | Watches Docker Swarm API for `deploy.labels` on Swarm services | `@swarm` | [Ch 24](../24-cors-errorpages-and-cli-patterns/README.md) |
+| **Dynamic Files** | `providers.file` | Watches YAML/TOML files (`dynamic_conf/*.yml`, `watch: true`) for LAN IPs, TLS, & shared middlewares | `@file` | [Ch 03](../03-local-ip-routing/README.md), [Ch 09](../09-advanced-configuration/README.md), [Ch 15](../15-custom-ssl-and-mtls/README.md), [Ch 18–20](../18-canary-and-mirroring/README.md) |
+| **Kubernetes CRDs** | `providers.kubernetesCRD` | Watches `IngressRoute` & `Middleware` (`traefik.io/v1alpha1`) | `@kubernetescrd` | [Ch 22](../22-kubernetes-ingressroute/README.md) |
+| **Kubernetes Gateway / Ingress** | `providers.kubernetesGateway`<br>`providers.kubernetesIngress`<br>`providers.kubernetesIngressNGINX` | Watches Gateway API (`Gateway`, `HTTPRoute`), standard `Ingress`, and legacy `ingress-nginx` annotations | `@kubernetesgateway`<br>`@kubernetes`<br>`@kubernetesingressnginx` | [Ch 23](../23-kubernetes-gateway-api-and-nginx-migration/README.md) |
+| **Key-Value Stores** | `providers.consul` / `etcd` / `redis` | Watches dynamic keys (`/traefik/http/routers/...`) in distributed KV stores | `@consul` / `@etcd` / `@redis` | [Ch 24](../24-cors-errorpages-and-cli-patterns/README.md) |
+| **Cloud & Schedulers** | `providers.ecs` / `providers.nomad` | Queries AWS ECS task metadata or HashiCorp Nomad service catalog tags | `@ecs` / `@nomad` | Reference (Enterprise Cloud) |
+| **Built-In Internal** | *(automatic)* | Exposes Traefik's own Dashboard/API (`api@internal`) & EntryPoint redirects (`web-to-websecure@internal`) | `@internal` | [Ch 02](../02-traefik-dashboard/README.md), [Ch 06](../06-http-to-https-redirect/README.md), [Ch 08](../08-production-ready-stack/README.md) |
+
+> 💡 **Cross-Provider Rule (`name@provider`):**
+> Because every provider has its own namespace, you can mix providers freely—for example, define reusable `sec-headers` in a File Provider YAML and attach it to a Docker container using `traefik.http.routers.myapp.middlewares=sec-headers@file`!
+
+---
+
 ## ⚙️ Static vs Dynamic Configuration
 
 ![Traefik Static vs Dynamic Configuration Workflow](../../images/traefik_static_vs_dynamic.jpg)

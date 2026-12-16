@@ -19,7 +19,7 @@ Follow the curriculum in order—from **Concepts & Easy Local Labs** → **SSL &
 ### 🟢 Stage 1: Foundation & Core Concepts (Explanation → Easy)
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
-| **00** | 💡 **What is Traefik & How to Use It** | Architecture, 4 core building blocks, Static vs Dynamic config, **complete Labels & Rules decoder** | [📖 Read Chapter 00](./examples/00-what-is-traefik/README.md) |
+| **00** | 💡 **What is Traefik & How to Use It** | Architecture, 4 core building blocks, **all Provider types**, Static vs Dynamic config, **Labels & Rules decoder** | [📖 Read Chapter 00](./examples/00-what-is-traefik/README.md) |
 | **01** | 🐳 **Routing to Docker Containers** | Socket auto-discovery, `exposedByDefault: false`, `traefik_net` & container labels | [📖 Read Chapter 01](./examples/01-docker-routing/README.md) |
 | **02** | 📊 **Traefik Dashboard & Live Inspection** | `api@internal` workflow, every UI tab (Routers, Services, Middlewares, Certificates), REST API | [📖 Read Chapter 02](./examples/02-traefik-dashboard/README.md) |
 | **03** | 🖥️ **Routing to Local IP Addresses** | Hot-reloading File Provider (`dynamic_conf`), `loadBalancer` for LAN/NAS/VMs & host apps | [📖 Read Chapter 03](./examples/03-local-ip-routing/README.md) |
