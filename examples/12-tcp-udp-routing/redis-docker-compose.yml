@@ -1,0 +1,17 @@
+name: ch12-redis
+
+services:
+  redis:
+    image: "redis:7-alpine"
+    container_name: "redis"
+    labels:
+      - "traefik.enable=true"
+      # Catch-all Raw TCP Router
+      - "traefik.tcp.routers.redis.entrypoints=redis"
+      - "traefik.tcp.routers.redis.rule=HostSNI(`*`)"
+      - "traefik.tcp.services.redis.loadbalancer.server.port=6379"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

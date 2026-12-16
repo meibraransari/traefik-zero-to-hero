@@ -1,0 +1,17 @@
+name: ch15-mtls
+
+services:
+  secure-app:
+    image: traefik/whoami
+    container_name: secure-app
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.secure-app.rule=Host(`mtls.example.com`)"
+      - "traefik.http.routers.secure-app.entrypoints=websecure"
+      - "traefik.http.routers.secure-app.tls=true"
+      - "traefik.http.routers.secure-app.tls.options=require-client-cert@file"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

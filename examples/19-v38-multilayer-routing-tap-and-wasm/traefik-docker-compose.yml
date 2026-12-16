@@ -1,0 +1,31 @@
+name: ch19-traefik-v38
+
+services:
+  traefik:
+    image: "traefik:v3.8.2"
+    container_name: "traefik"
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./traefik.yml:/traefik.yml:ro"
+      - "./dynamic-v38-features.yml:/dynamic_conf/dynamic-v38-features.yml:ro"
+
+  app-api:
+    image: "traefik/whoami"
+    container_name: "app-api"
+
+  app-web:
+    image: "traefik/whoami"
+    container_name: "app-web"
+
+  tap-collector:
+    image: "traefik/whoami"
+    container_name: "tap-collector"
+    command: ["--verbose"]
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

@@ -1,0 +1,28 @@
+name: ch09-traefik
+
+services:
+  traefik:
+    image: "traefik:v3.8.2"
+    container_name: "traefik"
+    restart: unless-stopped
+    hostname: "traefik"
+    env_file:
+      - .env
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"   # Traefik Dashboard (Dev Lab Mode)
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./traefik.yml:/traefik.yml:ro"
+      - "./dynamic-tls-and-headers.yml:/dynamic_conf/dynamic-tls-and-headers.yml:ro"
+      - "./acme.json:/acme.json"
+      - "traefik_logs:/var/log/traefik"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true
+
+volumes:
+  traefik_logs:

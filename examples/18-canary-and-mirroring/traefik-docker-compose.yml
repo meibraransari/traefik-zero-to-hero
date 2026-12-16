@@ -1,0 +1,20 @@
+name: ch18-traefik
+
+services:
+  traefik:
+    image: "traefik:v3.8.2"
+    container_name: "traefik"
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./traefik.yml:/traefik.yml:ro"
+      - "./dynamic-canary.yml:/dynamic_conf/dynamic-canary.yml:ro"
+      # Uncomment below to also enable traffic mirroring router:
+      # - "./dynamic-mirror.yml:/dynamic_conf/dynamic-mirror.yml:ro"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

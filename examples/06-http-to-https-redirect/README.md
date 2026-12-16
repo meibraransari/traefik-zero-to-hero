@@ -85,7 +85,12 @@ curl -I http://127.0.0.1
 ```
 **Output Expectation:** You should receive an `HTTP/1.1 301 Moved Permanently` response, with a `Location: https://127.0.0.1/` header, proving Traefik is actively forcing traffic to HTTPS globally.
 
-**3. Teardown**
+**3. 🔍 Inspect in Traefik Dashboard**
+Open **`http://127.0.0.1:8080/dashboard/`**:
+- Under **Overview → EntryPoints**, inspect `web (:80)` and `websecure (:443)`.
+- Under **HTTP → Routers**, look for the auto-generated internal **`web-to-websecure@internal`** router and **`redirect-web-to-websecure@internal`** middleware (type `RedirectScheme`) created by `entryPoints.web.http.redirections`!
+
+**4. Teardown**
 ```bash
 docker compose -f traefik-docker-compose.yml down
 ```
@@ -100,4 +105,4 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
-[⬅️ Chapter 05 — Let's Encrypt DNS](../05-letsencrypt-dns-challenge-cloudflare/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 07 — Production Stack](../07-production-ready-stack/README.md)
+[⬅️ Chapter 05 — Let's Encrypt HTTP](../05-letsencrypt-http-challenge/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 07 — Let's Encrypt DNS](../07-letsencrypt-dns-challenge-cloudflare/README.md)

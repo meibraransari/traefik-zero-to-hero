@@ -1,0 +1,130 @@
+# 🛑 Chapter 16 — Plugins & Advanced Security with CrowdSec
+
+Traefik features an extensible plugin ecosystem allowing you to load middleware plugins to provide **CrowdSec Intrusion Prevention**, **GeoIP Blocking**, and **Custom Header Manipulation**.
+
+
+---
+
+## 👶 Beginner's Explanation (ELI5)
+> *Hiring a **global security intelligence agency (CrowdSec)**. If someone tries to pick a lock in Paris, CrowdSec instantly shares their picture globally, and your Traefik receptionist in New York will automatically block them from entering your building.*
+
+## 💡 Why do we need this?
+> Active threat blocking. It stops thousands of bots, brute-forcers, and malicious hackers from even touching your applications.
+
+---
+
+## 🖼️ Architecture Diagram
+
+![CrowdSec Security Architecture](../../images/traefik_crowdsec.jpg)
+> **Diagram Explanation:** A high-level technical visualization of the concepts discussed in this chapter.
+
+---
+
+---
+
+## 🏗️ CrowdSec Intrusion Prevention Flow
+
+```
+[ Inbound Request ]
+        │
+        ▼
+ ┌─────────────┐
+ │   Traefik   │ ──── 1. Intercept with CrowdSec Bouncer Plugin
+ └──────┬──────┘
+        │
+        ├── 2. Query Local Decision API (LAPI) ──▶ ┌──────────────┐
+        │                                          │   CrowdSec   │ (Global Threat Intel)
+        │ ◀── 3. Decision: Allow or Ban (403) ──── └──────────────┘
+        │
+    (If Allowed)
+        │
+        ▼
+ ┌─────────────┐
+ │ Backend App │
+ └─────────────┘
+```
+
+---
+
+## ⚙️ Configuration Setup
+
+### Step 1 — Declare Plugin in Static Config (`traefik.yml`)
+```yaml
+experimental:
+  plugins:
+    crowdsec:
+      moduleName: "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
+      version: "v1.8.4"
+```
+
+### Step 2 — Configure Dynamic Middleware (`dynamic-crowdsec.yml`)
+```yaml
+http:
+  middlewares:
+    crowdsec-bouncer:
+      plugin:
+        crowdsec:
+          enabled: true
+          crowdsecMode: live
+          crowdsecLapiKey: "YOUR_CROWDSEC_LAPI_KEY"
+          crowdsecLapiHost: "crowdsec:8080"
+          crowdsecLapiScheme: "http"
+```
+
+### Step 3 — Protect Routers
+```yaml
+labels:
+  - "traefik.http.routers.my-app.middlewares=crowdsec-bouncer@file"
+```
+
+---
+
+## 🚀 Demo Time: Step-by-Step Practical
+
+**1. Prepare & Start CrowdSec + Traefik Stack**
+```bash
+cp -a .env.example .env
+docker network create traefik_net || true
+docker compose -f crowdsec-docker-compose.yml up -d
+
+# Generate a LAPI bouncer key inside CrowdSec and paste it into dynamic-crowdsec.yml (crowdsecLapiKey):
+docker exec crowdsec cscli bouncers add traefik-bouncer
+
+docker compose -f traefik-docker-compose.yml up -d
+```
+
+**2. Test the Security Bouncer**
+1. Verify allowed traffic passes through:
+```bash
+curl -i -H "Host: secure.example.com" http://127.0.0.1
+```
+2. Simulate a ban on your local Docker gateway IP (or test IP) inside CrowdSec and verify Traefik immediately blocks it with `403 Forbidden`:
+```bash
+docker exec crowdsec cscli decisions add --ip 172.17.0.1 --duration 5m
+# Or inspect active bans: docker exec crowdsec cscli decisions list
+```
+
+**3. 🔍 Inspect in Traefik Dashboard**
+Open **`http://127.0.0.1:8080/dashboard/`**:
+- Under **Overview → Features / Plugins**, verify the `crowdsec` plugin loaded cleanly (no startup error).
+- Under **HTTP → Middlewares**, inspect **`crowdsec-bouncer@file`** (type `Plugin`) and click **`whoami-target@docker`** under **HTTP → Routers** to verify the plugin middleware is attached.
+
+**4. Teardown**
+```bash
+docker compose -f traefik-docker-compose.yml down
+docker compose -f crowdsec-docker-compose.yml down
+```
+
+---
+
+## 📁 Included Offline Example Stacks
+
+- 📄 [`traefik.yml`](./traefik.yml) — Static config with plugin declaration
+- 📄 [`dynamic-crowdsec.yml`](./dynamic-crowdsec.yml) — Dynamic middleware configuration
+- 🐳 [`traefik-docker-compose.yml`](./traefik-docker-compose.yml) — Traefik proxy stack loading the plugin
+- 🐳 [`crowdsec-docker-compose.yml`](./crowdsec-docker-compose.yml) — CrowdSec engine + protected `whoami` container
+- 🔒 [`.env.example`](./.env.example)
+
+---
+
+[⬅️ Chapter 15 — Custom SSL & mTLS](../15-custom-ssl-and-mtls/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 17 — HTTP/3 & Brotli](../17-http3-quic-and-brotli/README.md)

@@ -1,0 +1,18 @@
+name: ch02-traefik
+
+services:
+  traefik:
+    image: "traefik:v3.8.2"
+    container_name: "traefik"
+    hostname: "traefik"
+    ports:
+      - "80:80"
+      - "8080:8080"   # Traefik Dashboard & REST API
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./traefik.yml:/traefik.yml:ro"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

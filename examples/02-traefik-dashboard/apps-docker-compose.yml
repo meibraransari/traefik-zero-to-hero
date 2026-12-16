@@ -1,0 +1,27 @@
+name: ch02-apps
+
+services:
+  whoami:
+    image: "traefik/whoami"
+    container_name: "whoami"
+    hostname: "whoami"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.whoami.entrypoints=web"
+      - "traefik.http.routers.whoami.rule=Host(`whoami.$MY_DOMAIN`)"
+      - "traefik.http.routers.whoami.middlewares=demo-header"
+      - "traefik.http.middlewares.demo-header.headers.customResponseHeaders.X-Lab-Header=Traefik-Dashboard-Demo"
+
+  nginx:
+    image: "nginx:latest"
+    container_name: "nginx"
+    hostname: "nginx"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.nginx.entrypoints=web"
+      - "traefik.http.routers.nginx.rule=Host(`nginx.$MY_DOMAIN`)"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

@@ -78,12 +78,12 @@ docker compose -f traefik-docker-compose.yml up -d
 docker compose -f whoami-docker-compose.yml up -d
 ```
 
-**2. Test the Routing**
+**2. Test the Routing & 🔍 Inspect in Traefik Dashboard**
 Run `curl` (simulating a browser `Host` header without needing DNS or `/etc/hosts`):
 ```bash
 curl -H "Host: whoami.example.com" http://127.0.0.1
 ```
-You can also open the Traefik dev dashboard at `http://127.0.0.1:8080/dashboard/` to see the auto-discovered `whoami` router and service live!
+Then open **`http://127.0.0.1:8080/dashboard/`** and check **HTTP → Routers** (`whoami@docker`) and **HTTP → Services** (`whoami@docker`) to see the auto-discovered route and container IP! *(We'll explore every Dashboard screen in depth in Chapter 02.)*
 
 *(Optional)* Try spinning up the other included apps (`nginx-docker-compose.yml`, `apache-docker-compose.yml`, or `portainer-docker-compose.yml`—notice Portainer explicitly sets `loadbalancer.server.port=9000`!).
 
@@ -112,4 +112,4 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
-[⬅️ Chapter 00 — What is Traefik & How to Use It](../00-what-is-traefik/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 02 — Local IP Routing](../02-local-ip-routing/README.md)
+[⬅️ Chapter 00 — What is Traefik & How to Use It](../00-what-is-traefik/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 02 — Traefik Dashboard](../02-traefik-dashboard/README.md)

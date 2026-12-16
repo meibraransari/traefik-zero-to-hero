@@ -1,0 +1,18 @@
+name: ch17-app-brotli
+
+services:
+  app:
+    image: traefik/whoami
+    container_name: app-brotli
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.app-brotli.entrypoints=websecure"
+      - "traefik.http.routers.app-brotli.rule=Host(`http3.$MY_DOMAIN`)"
+      - "traefik.http.routers.app-brotli.tls=true"
+      - "traefik.http.routers.app-brotli.tls.certresolver=lets-encr"
+      - "traefik.http.routers.app-brotli.middlewares=compress-brotli@file"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

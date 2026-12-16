@@ -1,0 +1,20 @@
+name: ch15-traefik
+
+services:
+  traefik:
+    image: "traefik:v3.8.2"
+    container_name: "traefik"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"   # Traefik Dashboard
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./traefik.yml:/traefik.yml:ro"
+      - "./dynamic-tls-certificates.yml:/dynamic_conf/dynamic-tls-certificates.yml:ro"
+      - "./certs:/certs:ro"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true
