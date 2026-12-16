@@ -1,4 +1,4 @@
-# 🚀 Chapter 17 — HTTP/3 (QUIC) & Brotli Compression
+# ⚡ Chapter 17 — HTTP/3 (QUIC) & Zstd/Brotli Compression
 
 Traefik v3 brings native, production-ready support for **HTTP/3 over QUIC** and **Brotli compression**, providing massive latency reductions and better bandwidth utilization, especially for mobile clients.
 
