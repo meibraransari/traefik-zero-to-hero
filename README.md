@@ -92,11 +92,20 @@ cd traefik-zero-to-hero
 # Recommended one-command prep (creates traefik_net, copies .env.example -> .env, sets chmod 600 acme.json):
 ./scripts/prepare-labs.sh        # Linux / macOS
 # .\scripts\prepare-labs.ps1     # Windows PowerShell
+
+# Verify any running lab & inspect broken routers in one command:
+# ./scripts/verify-lab.sh whoami.example.com
+# .\scripts\verify-lab.ps1 -HostHeader whoami.example.com
 ```
+
+> ☁️ **Zero-Setup Cloud Lab & Searchable Website:**
+> - **GitHub Codespaces:** Click **Code → Codespaces → Create codespace on `main`**—[`.devcontainer/devcontainer.json`](./.devcontainer/devcontainer.json) automatically installs Docker-in-Docker and runs `prepare-labs.sh` for you!
+> - **GitHub Pages Ready:** Enable **Settings → Pages → Deploy from branch (`main` / root)** in your GitHub fork to browse this entire curriculum as a searchable Docsify site ([`index.html`](./index.html)).
 
 > 📚 **Extra Beginner Resources:**
 > - 📖 **[Networking, SSL & Traefik Glossary](./GLOSSARY.md)** — Plain-English decoder for Ports, IP Zones, ACME, SNI, SAN, TLS Termination vs. Passthrough.
-> - 🏋️ **[Hands-On Practice Challenges](./CHALLENGES.md)** — 5 unguided mini-labs with collapsible solutions to test your skills!
+> - 🏋️ **[Hands-On Practice Challenges & Final Capstone](./CHALLENGES.md)** — 5 unguided mini-labs + a **Portfolio-Ready Capstone Project** with collapsible solutions!
+> - 🌐 **[Behind Hostel Wi-Fi / CGNAT? Tunnel Guide](./CGNAT_TUNNEL_GUIDE.md)** — Expose Traefik publicly via `Cloudflare Tunnel` or `Pangolin` (WireGuard) without opening router ports `80`/`443`.
 
 > ⚠️ **Golden Rule Before Switching Chapters:**
 > Every chapter runs its own `traefik` container on ports `80` / `443`. **Always run `docker compose -f <file> down`** at the end of a chapter before starting the next chapter—otherwise Docker will say `port is already allocated` or `container name "/traefik" is already in use`!
@@ -127,6 +136,6 @@ MIT License — see [LICENSE.md](LICENSE.md) for details.
 
 Made with ❤️ for the self-hosting community
 
-**[What is Traefik & How to Use It](./examples/00-what-is-traefik/README.md) · [Traefik Dashboard](./examples/02-traefik-dashboard/README.md) · [Glossary](./GLOSSARY.md) · [Practice Challenges](./CHALLENGES.md) · [Cheat Sheet](./examples/11-quick-reference-and-cheat-sheet/README.md)**
+**[What is Traefik & How to Use It](./examples/00-what-is-traefik/README.md) · [Traefik Dashboard](./examples/02-traefik-dashboard/README.md) · [Glossary](./GLOSSARY.md) · [CGNAT Tunnel Guide](./CGNAT_TUNNEL_GUIDE.md) · [Challenges & Capstone](./CHALLENGES.md) · [Cheat Sheet](./examples/11-quick-reference-and-cheat-sheet/README.md)**
 
 </div>

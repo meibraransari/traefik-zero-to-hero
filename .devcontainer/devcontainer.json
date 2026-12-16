@@ -1,0 +1,31 @@
+{
+  "name": "Traefik Zero-to-Hero Lab (v3.8.2)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "version": "latest",
+      "moby": true
+    }
+  },
+  "forwardPorts": [80, 8080],
+  "portsAttributes": {
+    "80": {
+      "label": "Traefik HTTP EntryPoint",
+      "onAutoForward": "silent"
+    },
+    "8080": {
+      "label": "Traefik Dashboard UI",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "bash scripts/prepare-labs.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-azuretools.vscode-docker",
+        "redhat.vscode-yaml",
+        "davidanson.vscode-markdownlint"
+      ]
+    }
+  }
+}
