@@ -1,0 +1,31 @@
+name: ch25-kop-central
+
+# Multi-Host Docker Discovery (Central Node): Redis + Traefik reading providers.redis
+services:
+  redis:
+    image: "redis:7-alpine"
+    container_name: "traefik-kop-redis"
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  traefik:
+    image: "traefik:v3.8.2"
+    container_name: "traefik"
+    depends_on:
+      - redis
+    command:
+      - "--api.dashboard=true"
+      - "--api.insecure=true"
+      - "--entryPoints.web.address=:80"
+      - "--providers.redis=true"
+      - "--providers.redis.endpoints=redis:6379"
+      - "--providers.redis.rootKey=traefik"
+    ports:
+      - "80:80"
+      - "8080:8080"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

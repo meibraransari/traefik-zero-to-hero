@@ -1,0 +1,27 @@
+name: ch25-certs-dumper
+
+# Companion sidecar extracting flat .crt/.key files out of Traefik's acme.json
+# Useful for Postfix, Dovecot, Mosquitto MQTT, MinIO, or Coturn servers.
+services:
+  certs-dumper:
+    image: "ldez/traefik-certs-dumper:v2.9.3"
+    container_name: "traefik-certs-dumper"
+    restart: unless-stopped
+    volumes:
+      # Mount your Let's Encrypt acme.json from Chapter 05 or Chapter 07 read-only:
+      - "../05-letsencrypt-http-challenge/acme.json:/data/acme.json:ro"
+      - "./dumped-certs:/data/certs"
+    entrypoint:
+      - sh
+      - -c
+      - |
+        while [ ! -s /data/acme.json ]; do
+          echo "Waiting for non-empty /data/acme.json..."
+          sleep 3
+        done
+        exec traefik-certs-dumper file \
+          --version v3 \
+          --source /data/acme.json \
+          --dest /data/certs \
+          --watch \
+          --domain-subdir=true

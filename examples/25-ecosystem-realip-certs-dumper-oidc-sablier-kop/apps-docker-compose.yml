@@ -1,0 +1,17 @@
+name: ch25-apps
+
+services:
+  realip-demo:
+    image: "traefik/whoami:latest"
+    container_name: "realip-demo"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_net"
+      - "traefik.http.routers.realip-demo.rule=Host(`realip.${MY_DOMAIN:-example.com}`)"
+      - "traefik.http.routers.realip-demo.entrypoints=web"
+      - "traefik.http.routers.realip-demo.middlewares=trusted-office-only@file"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

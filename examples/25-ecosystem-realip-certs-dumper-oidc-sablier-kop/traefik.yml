@@ -1,0 +1,36 @@
+## STATIC CONFIGURATION FOR REAL-IP / PROXY PROTOCOL & ECOSYSTEM LAB
+log:
+  level: INFO
+
+api:
+  dashboard: true
+  insecure: true
+
+entryPoints:
+  web:
+    address: ":80"
+    # Trust X-Forwarded-* headers ONLY from trusted CDNs/load balancers/local bridges
+    # Prevents header spoofing while preserving real visitor IPs behind Cloudflare/AWS ALB
+    forwardedHeaders:
+      trustedIPs:
+        - "127.0.0.1/32"
+        - "10.0.0.0/8"
+        - "172.16.0.0/12"
+        - "192.168.0.0/16"
+        # Example Cloudflare IPv4 CIDRs (add full list in production):
+        - "173.245.48.0/20"
+        - "103.21.244.0/22"
+    # Optional: Enable PROXY Protocol v1/v2 when behind an L4 TCP load balancer (HAProxy/AWS NLB)
+    proxyProtocol:
+      trustedIPs:
+        - "10.0.0.0/8"
+        - "172.16.0.0/12"
+
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+    network: traefik_net
+  file:
+    directory: "/dynamic_conf"
+    watch: true

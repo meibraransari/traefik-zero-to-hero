@@ -131,4 +131,4 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
-[⬅️ Chapter 23 — K8s Gateway API & NGINX Migration](../23-kubernetes-gateway-api-and-nginx-migration/README.md) | [🏠 Master Index](../../README.md)
+[⬅️ Chapter 23 — K8s Gateway API & NGINX Migration](../23-kubernetes-gateway-api-and-nginx-migration/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 25 — Ecosystem Power-Ups](../25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md)

@@ -1,0 +1,25 @@
+name: ch25-kop-remote
+
+# Multi-Host Docker Discovery (Remote Worker VM/Node): Push local Docker labels into Central Redis
+# Deploy this on Server B (with BIND_IP set to Server B's LAN/VPN IP)
+services:
+  traefik-kop:
+    image: "ghcr.io/jittering/traefik-kop:latest"
+    container_name: "traefik-kop"
+    restart: unless-stopped
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    environment:
+      REDIS_ADDR: "192.168.1.50:6379"
+      BIND_IP: "192.168.1.75"
+
+  remote-app:
+    image: "traefik/whoami:latest"
+    container_name: "remote-app"
+    ports:
+      # Exposed host port on Server B so Central Traefik on Server A can reach 192.168.1.75:8088
+      - "8088:80"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.remote-app.rule=Host(`remote.${MY_DOMAIN:-example.com}`)"
+      - "traefik.http.routers.remote-app.entrypoints=web"

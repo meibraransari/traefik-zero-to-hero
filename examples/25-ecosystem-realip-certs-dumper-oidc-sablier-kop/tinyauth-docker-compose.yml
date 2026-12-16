@@ -1,0 +1,36 @@
+name: ch25-tinyauth
+
+# Lightweight single-container ForwardAuth SSO alternative to Authelia (github.com/tinyauthapp/tinyauth)
+services:
+  tinyauth:
+    image: "ghcr.io/tinyauthapp/tinyauth:v5"
+    container_name: "tinyauth"
+    restart: unless-stopped
+    environment:
+      TINYAUTH_APPURL: "http://auth.${MY_DOMAIN:-example.com}"
+      TINYAUTH_AUTH_USERS: "${TINYAUTH_USER:-admin:$$2y$$10$$examplehashreplacewithrealbcrypt}"
+      TINYAUTH_AUTH_TRUSTEDPROXIES: "172.16.0.0/12,10.0.0.0/8"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_net"
+      - "traefik.http.routers.tinyauth.rule=Host(`auth.${MY_DOMAIN:-example.com}`)"
+      - "traefik.http.routers.tinyauth.entrypoints=web"
+      - "traefik.http.services.tinyauth.loadbalancer.server.port=3000"
+      # ForwardAuth middleware reused by any protected container:
+      - "traefik.http.middlewares.tinyauth.forwardauth.address=http://tinyauth:3000/api/auth/traefik"
+      - "traefik.http.middlewares.tinyauth.forwardauth.authResponseHeaders=Remote-User,Remote-Email"
+
+  protected-app:
+    image: "traefik/whoami:latest"
+    container_name: "tinyauth-protected-app"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_net"
+      - "traefik.http.routers.tinyauth-app.rule=Host(`app.${MY_DOMAIN:-example.com}`)"
+      - "traefik.http.routers.tinyauth-app.entrypoints=web"
+      - "traefik.http.routers.tinyauth-app.middlewares=tinyauth@docker"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true
