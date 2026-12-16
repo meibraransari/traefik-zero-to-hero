@@ -88,6 +88,10 @@ cd traefik-zero-to-hero
 # .\scripts\prepare-labs.ps1     # Windows PowerShell
 ```
 
+> 📚 **Extra Beginner Resources:**
+> - 📖 **[Networking, SSL & Traefik Glossary](./GLOSSARY.md)** — Plain-English decoder for Ports, IP Zones, ACME, SNI, SAN, TLS Termination vs. Passthrough.
+> - 🏋️ **[Hands-On Practice Challenges](./CHALLENGES.md)** — 5 unguided mini-labs with collapsible solutions to test your skills!
+
 > ⚠️ **Golden Rule Before Switching Chapters:**
 > Every chapter runs its own `traefik` container on ports `80` / `443`. **Always run `docker compose -f <file> down`** at the end of a chapter before starting the next chapter—otherwise Docker will say `port is already allocated` or `container name "/traefik" is already in use`!
 >
@@ -117,6 +121,6 @@ MIT License — see [LICENSE.md](LICENSE.md) for details.
 
 Made with ❤️ for the self-hosting community
 
-**[What is Traefik & How to Use It](./examples/00-what-is-traefik/README.md) · [Docker Routing](./examples/01-docker-routing/README.md) · [Traefik Dashboard](./examples/02-traefik-dashboard/README.md) · [Production Stack](./examples/08-production-ready-stack/README.md) · [Cheat Sheet](./examples/11-quick-reference-and-cheat-sheet/README.md)**
+**[What is Traefik & How to Use It](./examples/00-what-is-traefik/README.md) · [Traefik Dashboard](./examples/02-traefik-dashboard/README.md) · [Glossary](./GLOSSARY.md) · [Practice Challenges](./CHALLENGES.md) · [Cheat Sheet](./examples/11-quick-reference-and-cheat-sheet/README.md)**
 
 </div>

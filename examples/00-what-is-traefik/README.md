@@ -241,4 +241,4 @@ Move on to `01-docker-routing` where we will spin up our very first Traefik prox
 ---
 
 
-[🏠 Master Index](../../README.md) | [➡️ Next: Chapter 01 — Docker Routing](../01-docker-routing/README.md)
+[🏠 Master Index](../../README.md) | [📖 Beginner's Glossary](../../GLOSSARY.md) | [➡️ Next: Chapter 01 — Docker Routing](../01-docker-routing/README.md)
