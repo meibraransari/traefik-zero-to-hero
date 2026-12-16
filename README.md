@@ -18,7 +18,7 @@ Each chapter below contains dedicated offline documentation, architectural diagr
 
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
-| **00** | 💡 **What is Traefik?** | Architecture, 4 core building blocks, Static vs Dynamic config, **complete Labels & Rules decoder** | [📖 Read Chapter 00](./examples/00-what-is-traefik/README.md) |
+| **00** | 💡 **What is Traefik & How to Use It** | Architecture, 4 core building blocks, Static vs Dynamic config, **complete Labels & Rules decoder** | [📖 Read Chapter 00](./examples/00-what-is-traefik/README.md) |
 | **01** | 🐳 **Routing to Docker Containers** | Socket auto-discovery, `exposedByDefault: false`, `traefik_net` & container labels | [📖 Read Chapter 01](./examples/01-docker-routing/README.md) |
 | **02** | 🖥️ **Routing to Local IP Addresses** | Hot-reloading File Provider (`dynamic_conf`), `loadBalancer` for LAN/NAS/VMs & host apps | [📖 Read Chapter 02](./examples/02-local-ip-routing/README.md) |
 | **03** | 🔑 **Middlewares (BasicAuth)** | Password hashing, authentication middleware, middleware chaining | [📖 Read Chapter 03](./examples/03-middlewares-basicauth/README.md) |
@@ -90,6 +90,6 @@ MIT License — see [LICENSE.md](LICENSE.md) for details.
 
 Made with ❤️ for the self-hosting community
 
-**[What is Traefik?](./examples/00-what-is-traefik/README.md) · [Docker Routing](./examples/01-docker-routing/README.md) · [Production Stack](./examples/07-production-ready-stack/README.md) · [Cheat Sheet](./examples/10-quick-reference-and-cheat-sheet/README.md)**
+**[What is Traefik & How to Use It](./examples/00-what-is-traefik/README.md) · [Docker Routing](./examples/01-docker-routing/README.md) · [Production Stack](./examples/07-production-ready-stack/README.md) · [Cheat Sheet](./examples/10-quick-reference-and-cheat-sheet/README.md)**
 
 </div>

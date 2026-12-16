@@ -112,4 +112,4 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
-[⬅️ Chapter 00 — What is Traefik?](../00-what-is-traefik/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 02 — Local IP Routing](../02-local-ip-routing/README.md)
+[⬅️ Chapter 00 — What is Traefik & How to Use It](../00-what-is-traefik/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 02 — Local IP Routing](../02-local-ip-routing/README.md)

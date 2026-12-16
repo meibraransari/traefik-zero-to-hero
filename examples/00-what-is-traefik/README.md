@@ -1,4 +1,4 @@
-# 💡 Chapter 00 — What is Traefik?
+# 💡 Chapter 00 — What is Traefik & How to Use It
 
 Traefik is a modern HTTP reverse proxy and load balancer made to deploy microservices with ease. It simplifies networking by automatically discovering the right configuration for your services based on the platform you run them on (Docker, Kubernetes, Swarm, etc.).
 
@@ -192,6 +192,31 @@ traefik . http . routers . my-app . rule = Host(`app.example.com`)
 >   - "traefik.http.routers.myapp.middlewares=sec-headers@file"
 >   - "traefik.http.services.myapp.loadbalancer.server.port=8080"
 > ```
+
+---
+
+## 🛠️ How to Use Traefik (The 3-File Workflow)
+
+Every Docker project in this course uses the same 3-part layout:
+
+| File | Role | Edit When? |
+|---|---|---|
+| `traefik.yml` | **Static Config** — Ports (`:80`, `:443`), Docker/File providers, ACME SSL | Rarely (requires Traefik restart) |
+| `traefik-docker-compose.yml` | **Traefik Container** — Publishes ports `80`/`443`, mounts `docker.sock:ro` & `traefik.yml`, joins `traefik_net` | Once at setup |
+| `<app>-docker-compose.yml` | **Your App Container** — Joins `traefik_net` and adds `traefik.*` labels | Every time you add/update an app (auto-reloaded!) |
+
+### Testing Domains Locally (Without Buying a Domain)
+You can run Chapters **01–03, 06, 08–12, 14, 16–17, 21–22** on your laptop without owning a real domain:
+1. **With `curl` (fastest):** `curl -H "Host: whoami.example.com" http://127.0.0.1`
+2. **In a Browser:** Either map `127.0.0.1 whoami.example.com` in `/etc/hosts` (Linux/macOS) or `C:\Windows\System32\drivers\etc\hosts` (Windows), **or** set `MY_DOMAIN=localhost` in `.env` (`*.localhost` resolves to `127.0.0.1` automatically in modern browsers!).
+
+### First-Aid Status Code Decoder (If Something Fails)
+| Status Code | What It Means | Quick Fix |
+|---|---|---|
+| **`404 Not Found`** | Traefik is running, but **no Router matched** | Check `traefik.enable=true`, `Host(\`...\`)` spelling, and `entrypoints=web` |
+| **`502 Bad Gateway`** | Router matched, but **Traefik can't reach the app** | Check `loadbalancer.server.port` or `docker logs <app>` |
+| **`504 Gateway Timeout`** | Traefik & app are on **different Docker networks** | Ensure both use `traefik_net` (or set `traefik.docker.network=traefik_net`) |
+| **`401` / `403` / `429`** | A **Middleware** blocked the request | BasicAuth (`401`), IPAllowList/CrowdSec (`403`), RateLimit (`429`) |
 
 ---
 
