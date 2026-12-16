@@ -98,9 +98,16 @@ cd traefik-zero-to-hero
 # .\scripts\verify-lab.ps1 -HostHeader whoami.example.com
 ```
 
-> ☁️ **Zero-Setup Cloud Lab & Searchable Website:**
-> - **GitHub Codespaces:** Click **Code → Codespaces → Create codespace on `main`**—[`.devcontainer/devcontainer.json`](./.devcontainer/devcontainer.json) automatically installs Docker-in-Docker and runs `prepare-labs.sh` for you!
-> - **GitHub Pages Ready:** Enable **Settings → Pages → Deploy from branch (`main` / root)** in your GitHub fork to browse this entire curriculum as a searchable Docsify site ([`index.html`](./index.html)).
+### 4. Option B: Zero-Setup Cloud Lab (Dev Container / Codespaces) & Course Website
+Using [`.devcontainer/devcontainer.json`](./.devcontainer/devcontainer.json), the repo automatically installs **Docker-in-Docker**, runs `./scripts/prepare-labs.sh`, and forwards ports **`80`** & **`8080`**:
+
+- **In GitHub Codespaces (Browser — No Local Install Needed):**
+  1. Click **`<> Code` → `Codespaces` → `Create codespace on main`**.
+  2. Wait ~60 seconds for setup, then open the **Ports** tab and click the forwarded **`8080`** URL (append `/dashboard/` for the Traefik Dashboard UI).
+- **Locally in VS Code (Dev Containers):**
+  1. Start **Docker Desktop** and install the VS Code **Dev Containers** extension (`ms-vscode-remote.remote-containers`).
+  2. Open this folder in VS Code → press **`Ctrl+Shift+P`** (or click bottom-left **`><`**) → choose **`Dev Containers: Reopen in Container`**.
+- **Searchable Course Website (GitHub Pages):** Enable **Settings → Pages → Deploy from branch (`main` / root)** on GitHub to browse the full curriculum via Docsify ([`index.html`](./index.html)).
 
 > 📚 **Extra Beginner Resources:**
 > - 📖 **[Networking, SSL & Traefik Glossary](./GLOSSARY.md)** — Plain-English decoder for Ports, IP Zones, ACME, SNI, SAN, TLS Termination vs. Passthrough.
