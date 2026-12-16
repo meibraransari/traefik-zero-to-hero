@@ -1,7 +1,4 @@
 ## STATIC CONFIGURATION
-core:
-  defaultRuleSyntax: v2
-
 log:
   level: INFO
 
@@ -12,6 +9,12 @@ api:
 entryPoints:
   web:
     address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
   websecure:
     address: ":443"
 
@@ -24,7 +27,7 @@ certificatesResolvers:
   lets-encr:
     acme:
       email: your-email@example.com
-      storage: acme.json
+      storage: /acme.json
       dnsChallenge:
         provider: cloudflare
         resolvers:

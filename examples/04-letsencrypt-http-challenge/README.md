@@ -48,9 +48,9 @@ Traefik can automatically request and renew free SSL certificates from **Let's E
 ### Step 1 — Define Certificate Resolver (`traefik.yml`)
 ```yaml
 certificatesResolvers:
-  my-resolver:
+  lets-encr:
     acme:
-      email: your-email@example.com
+      email: your-real-email@yourdomain.com
       storage: /acme.json
       httpChallenge:
         entryPoint: web
@@ -62,20 +62,32 @@ Switch the entrypoint to `websecure` (port 443) and specify the resolver:
 ```yaml
 labels:
   - "traefik.enable=true"
-  - "traefik.http.routers.my-app.entrypoints=websecure"
-  - "traefik.http.routers.my-app.rule=Host(`app.example.com`)"
-  - "traefik.http.routers.my-app.tls.certresolver=my-resolver"
+  - "traefik.http.routers.whoami.entrypoints=websecure"
+  - "traefik.http.routers.whoami.rule=Host(`whoami.$MY_DOMAIN`)"
+  - "traefik.http.routers.whoami.tls.certresolver=lets-encr"
 ```
 
 ---
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-⚠️ **Prerequisite:** This requires your server to be accessible from the public internet on Port 80, and a real domain name pointed to your server's public IP!
+⚠️ **Prerequisites:**
+1. A real domain name whose DNS `A` record points to your server's **public IP** (e.g., `whoami.yourdomain.com -> YOUR_PUBLIC_IP`).
+2. **Port 80 & Port 443** open and reachable from the public internet (Let's Encrypt cannot validate `localhost` or private LAN IPs via HTTP-01!).
 
-**1. Prepare the Configuration**
-- Edit `traefik.yml` and replace `your-email@example.com` with your actual email.
-- Edit `whoami-docker-compose.yml` and replace `app.example.com` with your real domain.
+**1. Prepare the Configuration & Permissions**
+```bash
+cp -a .env.example .env
+# Edit .env and set MY_DOMAIN=yourdomain.com
+
+# CRITICAL: Traefik rejects acme.json if permissions are too open!
+chmod 600 acme.json
+
+# Create the shared Docker network if it does not exist yet
+docker network create traefik_net || true
+```
+- Edit [`traefik.yml`](./traefik.yml) and replace `your-email@example.com` with a **real email address** (Let's Encrypt rejects `@example.com`).
+- *(Tip)* While testing, uncomment `caServer: https://acme-staging-v02.api.letsencrypt.org/directory` in `traefik.yml` to avoid hitting Let's Encrypt's strict production rate limits.
 
 **2. Start the Stack**
 ```bash
@@ -83,8 +95,18 @@ docker compose -f traefik-docker-compose.yml up -d
 docker compose -f whoami-docker-compose.yml up -d
 ```
 
-**3. Test the Secure Connection**
-Open your browser and navigate to `https://app.yourdomain.com`. You should see the glorious green padlock indicating a valid Let's Encrypt SSL certificate!
+**3. Verify Certificate Issuance**
+Check the Traefik logs to watch the ACME HTTP-01 challenge succeed:
+```bash
+docker logs -f traefik
+```
+Then open your browser and navigate to `https://whoami.yourdomain.com`. You should see the green padlock indicating a valid Let's Encrypt SSL certificate!
+
+> **Troubleshooting Common HTTP-01 Failures:**
+> - `permissions 644 for /acme.json are too open`: Run `chmod 600 acme.json` and restart Traefik.
+> - `invalid contact / example.com`: Replace `your-email@example.com` in `traefik.yml` with a real email.
+> - `Timeout during connect (likely firewall problem)`: Ensure TCP port 80 is forwarded to your server and not blocked by your ISP/firewall.
+> - `env file .env not found` or empty `$MY_DOMAIN`: Ensure you ran `cp -a .env.example .env` and set `MY_DOMAIN`.
 
 **4. Teardown**
 ```bash

@@ -32,15 +32,15 @@ traefik . http . routers . my-app . rule = Host(`app.com`)
 
 ---
 
-## ⚙️ Rule Syntax Cheat Sheet
+## ⚙️ Rule Syntax Cheat Sheet (Traefik v3)
 
 | Match Type | Label Syntax | Example |
 |------------|--------------|---------|
 | **Domain** | `Host(\`app.com\`)` | Match exact domain |
-| **Subdomains** | `HostRegexp(\`{subdomain:[a-z]+}.app.com\`)` | Match regex domains |
+| **Subdomains** | `HostRegexp(\`^[a-z]+\\.app\\.com$\`)` | Match regex domains (Go regex) |
 | **Path** | `Path(\`/api\`)` | Exact path match `/api` |
 | **Path Prefix** | `PathPrefix(\`/api\`)` | Matches `/api`, `/api/v1`, etc. |
-| **Headers** | `Headers(\`X-API-Key\`, \`123\`)` | Matches specific request headers |
+| **Headers** | `Header(\`X-API-Key\`, \`123\`)` | Matches specific request headers |
 | **Multiple Rules** | `Host(\`app.com\`) && PathPrefix(\`/api\`)` | AND logic combination |
 
 ---

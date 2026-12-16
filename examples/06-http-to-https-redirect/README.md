@@ -63,21 +63,25 @@ entryPoints:
         entryPoint:
           to: websecure
           scheme: https
+          permanent: true
   websecure:
     address: ":443"
 ```
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Stack**
+**1. Prepare & Start the Stack**
 ```bash
+cp -a .env.example .env
+chmod 600 acme.json
+docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 ```
 
 **2. Test the Redirect**
 Run a verbose curl request to port 80:
 ```bash
-curl -v http://127.0.0.1
+curl -I http://127.0.0.1
 ```
 **Output Expectation:** You should receive an `HTTP/1.1 301 Moved Permanently` response, with a `Location: https://127.0.0.1/` header, proving Traefik is actively forcing traffic to HTTPS globally.
 

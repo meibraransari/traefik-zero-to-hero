@@ -84,19 +84,23 @@ labels:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Stack**
+**1. Prepare & Start the Stack**
 ```bash
+cp -a .env.example .env
+chmod 600 acme.json
+docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 docker compose -f ratelimit-app-docker-compose.yml up -d
 ```
 
 **2. Test the Rate Limiter**
-Bombard the app with requests in a loop:
+Bombard the HTTPS app with requests in a loop (the router in `ratelimit-app-docker-compose.yml` uses `api.$MY_DOMAIN` on `websecure`, with average 20 req/s and burst 10):
 ```bash
-for i in {1..200}; do curl -s -o /dev/null -w "%{http_code}
-" -H Host:ratelimit.example.com http://127.0.0.1; done
+for i in {1..40}; do
+  curl -sk -o /dev/null -w "%{http_code}\n" --resolve "api.example.com:443:127.0.0.1" https://api.example.com:443
+done
 ```
-**Output Expectation:** The first 100 requests will return `200 OK`. Immediately after, you will see Traefik throw `429 Too Many Requests`, proving your shield is active and protecting the backend!
+**Output Expectation:** The first ~10-20 requests will return `200`. Immediately after bursting past the limit, Traefik will return `429` (`Too Many Requests`), proving your rate-limiting shield is active!
 
 **3. Teardown**
 ```bash

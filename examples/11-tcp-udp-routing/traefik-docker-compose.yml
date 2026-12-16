@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: "traefik:v3.7.11"
+    image: "traefik:v3.8.2"
     container_name: "traefik"
     hostname: "traefik"
     env_file:
@@ -18,5 +18,5 @@ services:
 
 networks:
   default:
-    name: ${DEFAULT_NETWORK:-traefik-public}
+    name: ${DEFAULT_NETWORK:-traefik_net}
     external: true

@@ -1,0 +1,20 @@
+## STATIC CONFIGURATION WITH DOCKER SOCKET PROXY
+log:
+  level: INFO
+
+api:
+  insecure: true
+  dashboard: true
+
+entryPoints:
+  web:
+    address: ":80"
+
+providers:
+  docker:
+    endpoint: "tcp://socket-proxy:2375"
+    exposedByDefault: false
+    network: traefik_net
+  file:
+    directory: "/dynamic_conf"
+    watch: true

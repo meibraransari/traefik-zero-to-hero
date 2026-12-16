@@ -2,6 +2,11 @@ http:
   middlewares:
     compress-brotli:
       compress:
+        encodings:
+          - zstd
+          - br
+          - gzip
+        defaultEncoding: br
         includedContentTypes:
           - text/html
           - text/css

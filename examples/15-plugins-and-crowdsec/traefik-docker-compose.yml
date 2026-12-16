@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: "traefik:v3.7.11"
+    image: "traefik:v3.8.2"
     container_name: "traefik"
     ports:
       - "80:80"
@@ -8,22 +8,9 @@ services:
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
       - "./traefik.yml:/traefik.yml:ro"
-      - "./dynamic_conf:/dynamic_conf:ro"
-
-  crowdsec:
-    image: "crowdsecurity/crowdsec:latest"
-    container_name: "crowdsec"
-    environment:
-      - COLLECTIONS=crowdsecurity/traefik crowdsecurity/http-cve
-    volumes:
-      - "crowdsec_data:/var/lib/crowdsec/data"
-      - "crowdsec_config:/etc/crowdsec"
+      - "./dynamic-crowdsec.yml:/dynamic_conf/dynamic-crowdsec.yml:ro"
 
 networks:
   default:
-    name: ${DEFAULT_NETWORK:-traefik-public}
+    name: ${DEFAULT_NETWORK:-traefik_net}
     external: true
-
-volumes:
-  crowdsec_data:
-  crowdsec_config:

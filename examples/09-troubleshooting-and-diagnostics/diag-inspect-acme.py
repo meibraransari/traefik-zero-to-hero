@@ -18,7 +18,7 @@ with open(acme_file, 'r', encoding='utf-8') as f:
 print('=== ACME Certificates Overview ===')
 for resolver_name, res_data in data.items():
     print(f'Resolver: {resolver_name}')
-    certs = res_data.get('Certificates', [])
+    certs = res_data.get('Certificates') or []
     if not certs:
         print('  No certificates found.')
     for c in certs:

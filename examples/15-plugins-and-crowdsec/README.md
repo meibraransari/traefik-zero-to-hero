@@ -54,7 +54,7 @@ experimental:
   plugins:
     crowdsec:
       moduleName: "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
-      version: "v1.3.3"
+      version: "v1.8.4"
 ```
 
 ### Step 2 — Configure Dynamic Middleware (`dynamic-crowdsec.yml`)
@@ -81,9 +81,15 @@ labels:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Stack**
+**1. Prepare & Start CrowdSec + Traefik Stack**
 ```bash
+docker network create traefik_net || true
 docker compose -f crowdsec-docker-compose.yml up -d
+
+# Generate a LAPI bouncer key inside CrowdSec and paste it into dynamic-crowdsec.yml:
+docker exec crowdsec cscli bouncers add traefik-bouncer
+
+docker compose -f traefik-docker-compose.yml up -d
 ```
 
 **2. Test the Security Bouncer**
@@ -92,6 +98,7 @@ CrowdSec will parse the Traefik logs, identify the malicious behavior, and instr
 
 **3. Teardown**
 ```bash
+docker compose -f traefik-docker-compose.yml down
 docker compose -f crowdsec-docker-compose.yml down
 ```
 
@@ -101,9 +108,10 @@ docker compose -f crowdsec-docker-compose.yml down
 
 - 📄 [`traefik.yml`](./traefik.yml) — Static config with plugin declaration
 - 📄 [`dynamic-crowdsec.yml`](./dynamic-crowdsec.yml) — Dynamic middleware configuration
-- 🐳 [`traefik-docker-compose.yml`](./traefik-docker-compose.yml) — Traefik + CrowdSec container stack
+- 🐳 [`traefik-docker-compose.yml`](./traefik-docker-compose.yml) — Traefik proxy stack loading the plugin
+- 🐳 [`crowdsec-docker-compose.yml`](./crowdsec-docker-compose.yml) — CrowdSec engine + protected `whoami` container
 - 🔒 [`.env.example`](./.env.example)
 
 ---
 
-[⬅️ Chapter 14 — Custom SSL & mTLS](../14-custom-ssl-and-mtls/README.md) | [🏠 Master Index](../../README.md)
+[⬅️ Chapter 14 — Custom SSL & mTLS](../14-custom-ssl-and-mtls/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 16 — HTTP/3 & Brotli](../16-http3-quic-and-brotli/README.md)

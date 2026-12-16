@@ -60,8 +60,10 @@ python diag-inspect-acme.py ../05-letsencrypt-dns-challenge-cloudflare/acme.json
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Debug Stack**
+**1. Prepare & Start the Debug Stack**
 ```bash
+chmod 600 acme.json
+docker network create traefik_net || true
 docker compose -f traefik-debug-docker-compose.yml up -d
 ```
 
@@ -74,7 +76,7 @@ This will print out all domains that Traefik successfully acquired SSL certifica
 
 **3. Read the Debug Logs**
 ```bash
-docker logs -f traefik
+docker logs -f traefik-debug
 ```
 Watch the real-time debug output as requests hit the proxy to understand exactly how routers and middlewares are evaluated.
 

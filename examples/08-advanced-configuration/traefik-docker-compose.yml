@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: "traefik:v3.7.11"
+    image: "traefik:v3.8.2"
     container_name: "traefik"
     restart: unless-stopped
     hostname: "traefik"
@@ -12,19 +12,13 @@ services:
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
       - "./traefik.yml:/traefik.yml:ro"
-      - "./dynamic_conf:/dynamic_conf:ro"
+      - "./dynamic-tls-and-headers.yml:/dynamic_conf/dynamic-tls-and-headers.yml:ro"
       - "./acme.json:/acme.json"
-      - "./users_credentials:/users_credentials:ro"
       - "traefik_logs:/var/log/traefik"
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.traefik.tls.certresolver=lets-encr"
-      - "traefik.http.routers.traefik.tls.domains[0].main=*.$MY_DOMAIN"
-      - "traefik.http.routers.traefik.tls.domains[0].sans=$MY_DOMAIN"
 
 networks:
   default:
-    name: ${DEFAULT_NETWORK:-traefik-public}
+    name: ${DEFAULT_NETWORK:-traefik_net}
     external: true
 
 volumes:

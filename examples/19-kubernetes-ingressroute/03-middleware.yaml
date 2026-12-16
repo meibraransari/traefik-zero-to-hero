@@ -1,7 +1,19 @@
-apiVersion: traefik.containo.us/v1alpha1
+apiVersion: v1
+kind: Secret
+metadata:
+  name: my-secret
+  namespace: default
+type: Opaque
+stringData:
+  # admin / password (generated with: htpasswd -nb admin password)
+  users: |
+    admin:$apr1$ELgBQZx3$BFx7a9RIxh1Z0kiJG0juE/
+---
+apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
   name: test-auth
+  namespace: default
 spec:
   basicAuth:
     secret: my-secret

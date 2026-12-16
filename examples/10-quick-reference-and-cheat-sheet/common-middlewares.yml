@@ -6,7 +6,6 @@ http:
     # 1. Standard Production Security Headers
     mw-security-headers:
       headers:
-        sslRedirect: true
         stsSeconds: 31536000
         stsIncludeSubdomains: true
         stsPreload: true
@@ -15,7 +14,6 @@ http:
         forceSTSHeader: true
         frameDeny: true
         referrerPolicy: "strict-origin-when-cross-origin"
-        customFrameOptionsValue: "SAMEORIGIN"
 
     # 2. Rate Limiting: 100 req/sec with 50 burst
     mw-rate-limit-standard:
@@ -31,9 +29,13 @@ http:
         burst: 3
         period: 1s
 
-    # 4. Gzip / Zstd Compression
+    # 4. Zstd / Brotli / Gzip Compression (Traefik v3)
     mw-compress:
       compress:
+        encodings:
+          - zstd
+          - br
+          - gzip
         minResponseBodyBytes: 1024
 
     # 5. IP Whitelist for Internal / Admin paths

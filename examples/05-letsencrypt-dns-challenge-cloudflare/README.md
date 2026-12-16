@@ -47,9 +47,9 @@ It is required if you want **Wildcard SSL Certificates** (`*.example.com`) or if
 ### Step 1 — Define DNS Resolver (`traefik.yml`)
 ```yaml
 certificatesResolvers:
-  cloudflare:
+  lets-encr:
     acme:
-      email: your-email@example.com
+      email: your-real-email@yourdomain.com
       storage: /acme.json
       dnsChallenge:
         provider: cloudflare
@@ -59,26 +59,33 @@ certificatesResolvers:
 ```
 
 ### Step 2 — Provide API Credentials
-Traefik reads the provider's API keys via environment variables (e.g. `CF_API_EMAIL` and `CF_API_KEY` for Cloudflare).
+Traefik reads Cloudflare credentials from environment variables. Use a scoped **Cloudflare API Token** (`CF_DNS_API_TOKEN` with `Zone:DNS:Edit` permission — recommended) or legacy `CF_API_EMAIL` + `CF_API_KEY`.
 
 ### Step 3 — Request Wildcard Certs for a Container
 ```yaml
 labels:
   - "traefik.enable=true"
-  - "traefik.http.routers.my-app.rule=Host(`app.example.com`)"
-  - "traefik.http.routers.my-app.tls.certresolver=cloudflare"
-  - "traefik.http.routers.my-app.tls.domains[0].main=example.com"
-  - "traefik.http.routers.my-app.tls.domains[0].sans=*.example.com"
+  - "traefik.http.routers.whoami.entrypoints=websecure"
+  - "traefik.http.routers.whoami.rule=Host(`whoami.$MY_DOMAIN`)"
+  - "traefik.http.routers.whoami.tls.certresolver=lets-encr"
+  - "traefik.http.routers.whoami.tls.domains[0].main=$MY_DOMAIN"
+  - "traefik.http.routers.whoami.tls.domains[0].sans=*.$MY_DOMAIN"
 ```
 
 ---
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-⚠️ **Prerequisite:** You need a registered domain name managed by Cloudflare DNS, and a valid Cloudflare API Token.
+⚠️ **Prerequisite:** You need a registered domain name managed by Cloudflare DNS, and a valid Cloudflare API Token (`Zone:DNS:Edit`).
 
-**1. Prepare the Environment**
-Rename `.env.example` to `.env` and insert your Cloudflare API Email and API Key.
+**1. Prepare the Environment & Permissions**
+```bash
+cp -a .env.example .env
+# Edit .env with MY_DOMAIN and CF_DNS_API_TOKEN
+chmod 600 acme.json
+docker network create traefik_net || true
+```
+Edit [`traefik.yml`](./traefik.yml) and replace `your-email@example.com` with your real email address.
 
 **2. Start the Stack**
 ```bash
@@ -87,7 +94,7 @@ docker compose -f whoami-docker-compose.yml up -d
 ```
 
 **3. Test the Wildcard SSL**
-Open `https://app.yourdomain.com`. Look at the SSL certificate details in your browser; you will see it was issued for `*.yourdomain.com`!
+Open `https://whoami.yourdomain.com`. Look at the SSL certificate details in your browser; you will see it was issued for `*.yourdomain.com`!
 
 **4. Teardown**
 ```bash

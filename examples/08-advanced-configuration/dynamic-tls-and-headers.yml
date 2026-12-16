@@ -14,7 +14,6 @@ http:
     # Security Headers (HSTS, XSS, NoSniff, FrameDeny)
     security-headers:
       headers:
-        sslRedirect: true
         stsSeconds: 31536000
         stsIncludeSubdomains: true
         stsPreload: true
@@ -23,7 +22,6 @@ http:
         forceSTSHeader: true
         frameDeny: true
         referrerPolicy: "strict-origin-when-cross-origin"
-        customFrameOptionsValue: "SAMEORIGIN"
 
     # Rate Limiting (Average 100 req/s, Burst 50 req)
     global-ratelimit:

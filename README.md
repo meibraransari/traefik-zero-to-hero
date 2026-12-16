@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**A complete, offline-first, example-driven learning curriculum to master Traefik v2 & v3**
+**A complete, offline-first, example-driven learning curriculum to master Traefik v3 (updated for v3.8.2)**
 
 [![GitHub Repository](https://img.shields.io/badge/GitHub-markdown--manager-blue?style=for-the-badge&logo=github)](https://github.com/meibraransari/markdown-manager.git)
 
@@ -37,7 +37,10 @@ Each chapter below contains dedicated offline documentation, architectural diagr
 | **16** | ⚡ **HTTP/3 (QUIC) & Brotli** | Traefik v3 native HTTP/3 QUIC over UDP and advanced Brotli compression | [📖 Read Chapter 16](./examples/16-http3-quic-and-brotli/README.md) |
 | **17** | ⚖️ **Canary & Traffic Mirroring** | Weighted Round Robin (Canary Deployments) and Traffic Shadowing | [📖 Read Chapter 17](./examples/17-canary-and-mirroring/README.md) |
 | **18** | 🦖 **Tailscale Zero-Trust Integration** | Traefik v3 Tailscale certificates for secure, private VPN mesh routing | [📖 Read Chapter 18](./examples/18-tailscale-integration/README.md) |
-| **19** | ☸️ **Kubernetes (K3s) & CRDs** | Translating Docker labels to Kubernetes `IngressRoute` and `Middleware` | [📖 Read Chapter 19](./examples/19-kubernetes-ingressroute/README.md) |
+| **19** | ☸️ **Kubernetes (K3s) & CRDs** | Translating Docker labels to Kubernetes `IngressRoute` and `Middleware` (`traefik.io/v1alpha1`) | [📖 Read Chapter 19](./examples/19-kubernetes-ingressroute/README.md) |
+| **20** | 🧭 **K8s Gateway API & NGINX Migration** | Kubernetes Gateway API (`v1.7`) and zero-rewrite `kubernetesIngressNGINX` provider | [📖 Read Chapter 20](./examples/20-kubernetes-gateway-api-and-nginx-migration/README.md) |
+| **21** | 🧩 **Multi-Layer Routing, Tap & Wasm** | Traefik v3.6–v3.8 `parentRefs`, service middlewares, native `tap` auditing, Wasm & Yaegi v2 | [📖 Read Chapter 21](./examples/21-v38-multilayer-routing-tap-and-wasm/README.md) |
+| **22** | 🛡️ **Resilience & Zero-Trust Hardening** | `failover`, `circuitBreaker`, status `retry`, `docker-socket-proxy` & SPIFFE/SPIRE | [📖 Read Chapter 22](./examples/22-resilience-failover-spiffe-and-security/README.md) |
 
 ---
 

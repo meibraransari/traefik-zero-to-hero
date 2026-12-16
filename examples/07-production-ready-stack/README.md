@@ -56,20 +56,24 @@ Create a dynamic router for it in `traefik-docker-compose.yml`:
 ```yaml
 labels:
   - "traefik.enable=true"
-  - "traefik.http.routers.traefik-dash.rule=Host(`traefik.$MY_DOMAIN`)"
-  - "traefik.http.routers.traefik-dash.service=api@internal"
-  - "traefik.http.routers.traefik-dash.entrypoints=websecure"
-  - "traefik.http.routers.traefik-dash.tls.certresolver=cloudflare"
-  - "traefik.http.routers.traefik-dash.middlewares=dash-auth"
-  - "traefik.http.middlewares.dash-auth.basicauth.usersfile=/users_credentials"
+  - "traefik.http.routers.dashboard.rule=Host(`traefik.$MY_DOMAIN`)"
+  - "traefik.http.routers.dashboard.service=api@internal"
+  - "traefik.http.routers.dashboard.entrypoints=websecure"
+  - "traefik.http.routers.dashboard.tls.certresolver=lets-encr"
+  - "traefik.http.routers.dashboard.middlewares=dashboard-auth"
+  - "traefik.http.middlewares.dashboard-auth.basicauth.usersfile=/users_credentials"
 ```
 
 ---
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Production Stack**
+**1. Prepare & Start the Production Stack**
 ```bash
+cp -a .env.example .env
+# Edit .env with MY_DOMAIN and CF_DNS_API_TOKEN, and set your email in traefik.yml
+chmod 600 acme.json
+docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 docker compose -f docker-compose.apps.yml up -d
 ```

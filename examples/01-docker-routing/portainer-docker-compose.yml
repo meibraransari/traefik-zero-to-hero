@@ -14,7 +14,7 @@ services:
 
 networks:
   default:
-    name: ${DEFAULT_NETWORK:-traefik-public}
+    name: ${DEFAULT_NETWORK:-traefik_net}
     external: true
 
 volumes:

@@ -77,10 +77,11 @@ Track request lifecycles across microservices:
 
 ```yaml
 tracing:
-  openTelemetry:
-    address: "jaeger:4317"
-    insecure: true
-    grpc: true
+  serviceName: "traefik"
+  otlp:
+    grpc:
+      endpoint: "jaeger:4317"
+      insecure: true
 ```
 
 ---
@@ -113,18 +114,20 @@ accessLog:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Stack**
+**1. Prepare & Start the Stack**
 ```bash
-docker compose -f observability-docker-compose.yml up -d
+docker network create traefik_net || true
+docker compose -f traefik-docker-compose.yml up -d
 ```
 
 **2. Test the Control Room**
-- **Grafana:** Navigate to `http://localhost:3000`. You will see pre-built dashboards showing request rates, 404 errors, and latency charts.
+- **Prometheus:** Navigate to `http://localhost:9090` (Target `traefik:8082` should show `UP`).
+- **Grafana:** Navigate to `http://localhost:3000` (`admin` / `admin`) and add Prometheus (`http://prometheus:9090`) as a data source.
 - **Jaeger:** Navigate to `http://localhost:16686`. Send a few web requests to your apps, then search Jaeger to see a visual timeline of exactly how long Traefik took to process the request!
 
 **3. Teardown**
 ```bash
-docker compose -f observability-docker-compose.yml down
+docker compose -f traefik-docker-compose.yml down
 ```
 
 ---

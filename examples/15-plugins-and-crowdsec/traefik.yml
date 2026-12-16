@@ -1,7 +1,4 @@
 ## STATIC CONFIGURATION WITH CROWDSEC BOUNCER PLUGIN
-core:
-  defaultRuleSyntax: v2
-
 log:
   level: INFO
 
@@ -15,7 +12,7 @@ experimental:
   plugins:
     crowdsec:
       moduleName: "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
-      version: "v1.3.3"
+      version: "v1.8.4"
 
 providers:
   docker:

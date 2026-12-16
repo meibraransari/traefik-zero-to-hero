@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: "traefik:v3.7.11"
+    image: "traefik:v3.8.2"
     container_name: "traefik"
     ports:
       - "80:80"
@@ -23,14 +23,24 @@ services:
   jaeger:
     image: "jaegertracing/all-in-one:latest"
     container_name: "jaeger"
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
     ports:
       - "16686:16686" # Jaeger Web UI
       - "4317:4317"   # OTLP gRPC receiver
 
+  grafana:
+    image: "grafana/grafana:latest"
+    container_name: "grafana"
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+
 networks:
   default:
-    external:
-      name: traefik_net
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true
 
 volumes:
   traefik_logs:

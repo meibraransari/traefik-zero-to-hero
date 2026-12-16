@@ -1,7 +1,4 @@
 ## STATIC CONFIGURATION
-core:
-  defaultRuleSyntax: v2
-
 log:
   level: INFO
 
@@ -18,7 +15,8 @@ providers:
     endpoint: "unix:///var/run/docker.sock"
     exposedByDefault: false
   file:
-    filename: "traefik.yml"
+    directory: "/dynamic_conf"
+    watch: true
 
 # ## DYNAMIC CONFIGURATION
 # http:

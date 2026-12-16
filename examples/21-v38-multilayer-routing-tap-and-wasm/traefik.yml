@@ -1,0 +1,20 @@
+## STATIC CONFIGURATION FOR TRAEFIK v3.8 FEATURES
+log:
+  level: INFO
+
+api:
+  insecure: true
+  dashboard: true
+
+entryPoints:
+  web:
+    address: ":80"
+
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+    network: traefik_net
+  file:
+    directory: "/dynamic_conf"
+    watch: true

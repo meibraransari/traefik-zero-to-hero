@@ -43,7 +43,7 @@ Traefik v3 introduces native support for **Tailscale**. This allows Traefik to a
 ### Step 1 — Enable Tailscale Certificate Resolver (`traefik.yml`)
 ```yaml
 certificatesResolvers:
-  my-tailscale:
+  myresolver:
     tailscale: {}
 ```
 
@@ -53,17 +53,19 @@ Use your machine's MagicDNS name from Tailscale (e.g., `app.machine-name.ts.net`
 ```yaml
 labels:
   - "traefik.enable=true"
-  - "traefik.http.routers.internal-app.entrypoints=websecure"
-  - "traefik.http.routers.internal-app.rule=Host(`internal-app.magic-name.ts.net`)"
-  - "traefik.http.routers.internal-app.tls.certresolver=my-tailscale"
+  - "traefik.http.routers.internal.entrypoints=websecure"
+  - "traefik.http.routers.internal.rule=Host(`internal-app.machine-name.ts.net`)"
+  - "traefik.http.routers.internal.tls.certresolver=myresolver"
 ```
 
 ---
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Stack**
+**1. Prepare & Start the Stack**
+*(Ensure Tailscale is running on your host and `/var/run/tailscale/tailscaled.sock` exists. Replace `machine-name.ts.net` with your Tailnet MagicDNS name.)*
 ```bash
+docker network create traefik_net || true
 docker compose -f traefik-tailscale-docker-compose.yml up -d
 ```
 

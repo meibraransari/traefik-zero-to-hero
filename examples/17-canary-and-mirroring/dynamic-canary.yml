@@ -1,6 +1,8 @@
 http:
   routers:
     canary-router:
+      entryPoints:
+        - web
       rule: "Host(`app.example.com`)"
       service: "canary-service"
 

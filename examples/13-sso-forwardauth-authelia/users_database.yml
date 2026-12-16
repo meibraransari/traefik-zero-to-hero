@@ -1,0 +1,12 @@
+## AUTHELIA FILE AUTHENTICATION BACKEND
+# Generate a real Argon2id hash before starting:
+# docker run --rm authelia/authelia:latest authelia crypto hash generate argon2 --password 'YourStrongPassword'
+users:
+  alice:
+    disabled: false
+    displayname: "Alice Admin"
+    password: "$argon2id$v=19$m=65536,t=3,p=4$REPLACE_WITH_GENERATED_SALT$REPLACE_WITH_GENERATED_HASH"
+    email: alice@example.com
+    groups:
+      - admins
+      - dev

@@ -83,25 +83,41 @@ labels:
   - "traefik.tcp.services.redis.loadbalancer.server.port=6379"
 ```
 
+### 4. Raw UDP Stream (e.g. Game Server / DNS)
+```yaml
+labels:
+  - "traefik.enable=true"
+  - "traefik.udp.routers.minecraft.entrypoints=minecraft_udp"
+  - "traefik.udp.services.minecraft.loadbalancer.server.port=25565"
+```
+
 ---
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Stack**
+**1. Prepare & Start the Stack**
 ```bash
+cp -a .env.example .env
+chmod 600 acme.json
+docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 docker compose -f postgres-docker-compose.yml up -d
+docker compose -f redis-docker-compose.yml up -d
 ```
 
 **2. Test the TCP Routing**
-Attempt to connect to PostgreSQL through Traefik using `psql` or pgAdmin on port 5432!
+Test Redis (raw non-TLS TCP on port 6379):
 ```bash
-psql -h 127.0.0.1 -p 5432 -U postgres
+redis-cli -h 127.0.0.1 -p 6379 ping
 ```
-Traefik will receive the raw TCP connection on port 5432, route it to the PostgreSQL container, and stream the database traffic back and forth transparently.
+Or connect to PostgreSQL (TLS terminated via SNI on port 5432, using credentials from `postgres-docker-compose.yml`):
+```bash
+psql "host=postgres.example.com hostaddr=127.0.0.1 port=5432 user=myuser dbname=mydb sslmode=require"
+```
 
 **3. Teardown**
 ```bash
+docker compose -f redis-docker-compose.yml down
 docker compose -f postgres-docker-compose.yml down
 docker compose -f traefik-docker-compose.yml down
 ```

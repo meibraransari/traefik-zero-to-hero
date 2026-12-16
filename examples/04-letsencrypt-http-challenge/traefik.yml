@@ -1,7 +1,4 @@
 ## STATIC CONFIGURATION
-core:
-  defaultRuleSyntax: v2
-
 log:
   level: INFO
 
@@ -23,8 +20,10 @@ providers:
 certificatesResolvers:
   lets-encr:
     acme:
+      # Uncomment below for testing to avoid Let's Encrypt production rate limits:
       # caServer: https://acme-staging-v02.api.letsencrypt.org/directory
-      storage: acme.json
+      storage: /acme.json
+      # IMPORTANT: Replace with a real email address (Let's Encrypt rejects @example.com)
       email: your-email@example.com
       httpChallenge:
         entryPoint: web

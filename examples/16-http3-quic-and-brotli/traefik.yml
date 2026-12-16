@@ -1,12 +1,6 @@
 ## STATIC CONFIGURATION WITH HTTP/3 ENABLED
-core:
-  defaultRuleSyntax: v2
-
 log:
   level: INFO
-
-experimental:
-  v3: true
 
 entryPoints:
   web:

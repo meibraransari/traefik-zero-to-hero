@@ -94,4 +94,4 @@ kubectl delete -f 03-middleware.yaml
 
 ---
 
-[⬅️ Chapter 18 — Tailscale](../18-tailscale-integration/README.md) | [🏠 Master Index](../../README.md)
+[⬅️ Chapter 18 — Tailscale](../18-tailscale-integration/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 20 — K8s Gateway API & NGINX Migration](../20-kubernetes-gateway-api-and-nginx-migration/README.md)

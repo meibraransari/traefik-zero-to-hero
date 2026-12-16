@@ -1,0 +1,70 @@
+## TRAEFIK v3.6 - v3.8 DYNAMIC FEATURES:
+## Multi-Layer Routing (parentRefs), Service Middlewares, and Tap Middleware
+http:
+  routers:
+    # 1. Parent Router (enforces shared entrypoints & middlewares)
+    parent-portal:
+      entryPoints:
+        - web
+      rule: "Host(`v38.example.com`)"
+      middlewares:
+        - parent-tag
+
+    # 2. Child Router for /api (inherits parent-portal + adds tap auditing)
+    child-api:
+      rule: "PathPrefix(`/api`)"
+      parentRefs:
+        - "parent-portal"
+      middlewares:
+        - tap-audit
+      service: api-service
+
+    # 3. Child Router for / (fallback web frontend)
+    child-web:
+      rule: "PathPrefix(`/`)"
+      parentRefs:
+        - "parent-portal"
+      service: web-service
+
+  middlewares:
+    # Executed by the parent router before child routing
+    parent-tag:
+      headers:
+        customRequestHeaders:
+          X-Gateway-Layer: "parent"
+
+    # Executed at the service level (after routing/service selection)
+    api-tier-header:
+      headers:
+        customRequestHeaders:
+          X-Backend-Tier: "api-service"
+
+    # Traefik v3.8 Native Tap Middleware (async audit copy of req + resp)
+    tap-audit:
+      tap:
+        request:
+          service: tap-collector-svc
+          path: /tap/request
+          timeout: 5s
+        response:
+          service: tap-collector-svc
+          path: /tap/response
+          timeout: 5s
+
+  services:
+    api-service:
+      loadBalancer:
+        servers:
+          - url: "http://app-api:80"
+      middlewares:
+        - api-tier-header
+
+    web-service:
+      loadBalancer:
+        servers:
+          - url: "http://app-web:80"
+
+    tap-collector-svc:
+      loadBalancer:
+        servers:
+          - url: "http://tap-collector:80"

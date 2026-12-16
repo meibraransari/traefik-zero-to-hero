@@ -7,4 +7,9 @@ services:
       - "traefik.http.routers.secure-app.rule=Host(`mtls.example.com`)"
       - "traefik.http.routers.secure-app.entrypoints=websecure"
       - "traefik.http.routers.secure-app.tls=true"
-      - "traefik.http.routers.secure-app.tls.options=default"
+      - "traefik.http.routers.secure-app.tls.options=require-client-cert@file"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

@@ -55,47 +55,56 @@ labels:
   - "traefik.http.routers.authelia.entrypoints=websecure"
   - "traefik.http.routers.authelia.rule=Host(`auth.$MY_DOMAIN`)"
   - "traefik.http.routers.authelia.tls.certresolver=lets-encr"
-  # ForwardAuth Middleware Definition
-  - "traefik.http.middlewares.authelia.forwardauth.address=http://authelia:9091/api/verify?rd=https://auth.$MY_DOMAIN/"
-  - "traefik.http.middlewares.authelia.forwardauth.trustForwardHeader=true"
-  - "traefik.http.middlewares.authelia.forwardauth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Name,Remote-Email"
+  # ForwardAuth Middleware Definition (Authelia v4.38+ endpoint)
+  - "traefik.http.middlewares.authelia-auth.forwardauth.address=http://authelia:9091/api/authz/forward-auth"
+  - "traefik.http.middlewares.authelia-auth.forwardauth.trustForwardHeader=true"
+  - "traefik.http.middlewares.authelia-auth.forwardauth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Name,Remote-Email"
 ```
 
 ### Step 2 — Protect Any Container with One Label
 ```yaml
 labels:
   - "traefik.enable=true"
-  - "traefik.http.routers.my-app.entrypoints=websecure"
-  - "traefik.http.routers.my-app.rule=Host(`app.$MY_DOMAIN`)"
-  - "traefik.http.routers.my-app.tls.certresolver=lets-encr"
-  - "traefik.http.routers.my-app.middlewares=authelia"
+  - "traefik.http.routers.whoami.entrypoints=websecure"
+  - "traefik.http.routers.whoami.rule=Host(`whoami.$MY_DOMAIN`)"
+  - "traefik.http.routers.whoami.tls.certresolver=lets-encr"
+  - "traefik.http.routers.whoami.middlewares=authelia-auth"
 ```
 
 ---
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Stack**
+**1. Prepare & Start the Stack**
 ```bash
+cp -a .env.example .env
+chmod 600 acme.json
+# Update users_database.yml with a real Argon2id password hash and authelia-configuration.yml secrets/domain
+docker network create traefik_net || true
+docker compose -f traefik-docker-compose.yml up -d
 docker compose -f authelia-docker-compose.yml up -d
 ```
 
 **2. Test the VIP SSO Experience**
-Navigate to `https://secure-app.yourdomain.com`. 
+Navigate to `https://whoami.yourdomain.com`. 
 Traefik will intercept the request and redirect you to the Authelia login portal (`https://auth.yourdomain.com`).
 Log in using Authelia credentials. Authelia will drop an SSO cookie in your browser and redirect you back to the secure app. You are now authenticated globally!
 
 **3. Teardown**
 ```bash
 docker compose -f authelia-docker-compose.yml down
+docker compose -f traefik-docker-compose.yml down
 ```
 
 ---
 
 ## 📁 Included Offline Example Stacks
 
+- 📄 [`traefik.yml`](./traefik.yml) — Static config with HTTP challenge & Docker provider
+- 🐳 [`traefik-docker-compose.yml`](./traefik-docker-compose.yml) — Traefik v3.8.2 proxy stack
 - 🐳 [`authelia-docker-compose.yml`](./authelia-docker-compose.yml) — Authelia portal + Protected app stack
-- 📄 [`authelia-configuration.yml`](./authelia-configuration.yml) — Authelia configuration with access control rules
+- 📄 [`authelia-configuration.yml`](./authelia-configuration.yml) — Authelia v4.38+ configuration with access control rules
+- 📄 [`users_database.yml`](./users_database.yml) — Sample Authelia user database
 - 🔒 [`.env.example`](./.env.example)
 
 ---

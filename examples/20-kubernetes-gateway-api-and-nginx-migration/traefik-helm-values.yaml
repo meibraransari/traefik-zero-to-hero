@@ -1,0 +1,17 @@
+# Traefik v3.8 Helm Values: Gateway API + Ingress NGINX Migration
+image:
+  tag: v3.8.2
+
+gateway:
+  enabled: false # Managed explicitly via 01-gateway.yaml
+
+providers:
+  kubernetesCRD:
+    enabled: true
+  kubernetesGateway:
+    enabled: true
+  kubernetesIngressNGINX:
+    enabled: true
+    ingressClassByName: true
+  kubernetesIngress:
+    enabled: false

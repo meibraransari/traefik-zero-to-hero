@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: traefik:v3.0
+    image: traefik:v3.8.2
     container_name: traefik-tailscale
     ports:
       - "80:80"
@@ -8,11 +8,17 @@ services:
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
       - "/var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock"
-      - "./traefik.yml:/etc/traefik/traefik.yml"
+      - "./traefik.yml:/etc/traefik/traefik.yml:ro"
 
   internal-app:
     image: traefik/whoami
     labels:
       - "traefik.enable=true"
+      - "traefik.http.routers.internal.entrypoints=websecure"
       - "traefik.http.routers.internal.rule=Host(`internal-app.machine-name.ts.net`)"
       - "traefik.http.routers.internal.tls.certresolver=myresolver"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

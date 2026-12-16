@@ -1,0 +1,66 @@
+## RESILIENCE: FAILOVER + CIRCUIT BREAKER + STATUS-CODE RETRIES
+http:
+  routers:
+    resilient-router:
+      entryPoints:
+        - web
+      rule: "Host(`resilient.example.com`)"
+      middlewares:
+        - resilient-retry
+        - api-circuit-breaker
+      service: app-failover
+
+  middlewares:
+    resilient-retry:
+      retry:
+        attempts: 3
+        initialInterval: "100ms"
+        status:
+          - 502
+          - 503
+          - 504
+
+    api-circuit-breaker:
+      circuitBreaker:
+        expression: "ResponseCodeRatio(500, 600, 0, 600) > 0.3"
+
+    primary-header:
+      headers:
+        customRequestHeaders:
+          X-Backend-Tier: "primary"
+
+    fallback-header:
+      headers:
+        customRequestHeaders:
+          X-Backend-Tier: "fallback"
+
+  services:
+    app-failover:
+      failover:
+        service: primary-svc
+        fallback: backup-svc
+        healthCheck:
+          interval: "5s"
+          timeout: "2s"
+
+    primary-svc:
+      loadBalancer:
+        healthCheck:
+          path: /
+          interval: "5s"
+          timeout: "2s"
+        servers:
+          - url: "http://primary-app:80"
+      middlewares:
+        - primary-header
+
+    backup-svc:
+      loadBalancer:
+        healthCheck:
+          path: /
+          interval: "5s"
+          timeout: "2s"
+        servers:
+          - url: "http://backup-app:80"
+      middlewares:
+        - fallback-header

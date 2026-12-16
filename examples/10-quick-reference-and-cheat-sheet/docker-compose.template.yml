@@ -23,12 +23,12 @@ services:
       - "traefik.http.routers.my-app.tls.certresolver=lets-encr"
 
       # 3. Attach Middlewares (comma-separated, evaluated left-to-right)
-      - "traefik.http.routers.my-app.middlewares=sec-headers@file,mw-compress@file"
+      - "traefik.http.routers.my-app.middlewares=mw-security-headers@file,mw-compress@file"
 
       # 4. Service Target Port (uncomment if container listens on non-80 port)
       # - "traefik.http.services.my-app.loadbalancer.server.port=8080"
 
 networks:
   default:
-    name: ${DEFAULT_NETWORK:-traefik-public}
+    name: ${DEFAULT_NETWORK:-traefik_net}
     external: true

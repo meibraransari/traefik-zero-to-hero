@@ -74,18 +74,35 @@ labels:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Stack**
+**1. Generate Certificates & Start the Stack**
 ```bash
+chmod +x generate-certs.sh
+./generate-certs.sh
+docker network create traefik_net || true
+docker compose -f traefik-docker-compose.yml up -d
 docker compose -f mtls-docker-compose.yml up -d
 ```
 
-**2. Test the mTLS Rejection**
-Try to visit your application in a normal web browser. 
-**Output Expectation:** You will receive an immediate SSL connection error (`ERR_BAD_SSL_CLIENT_AUTH_CERT`). Traefik drops the connection at the TLS handshake level because your browser didn't present the highly classified client certificate!
+**2. Test the mTLS Rejection & Verified Client Access**
+Try visiting `https://mtls.example.com` without a client certificate:
+```bash
+curl -vk --resolve "mtls.example.com:443:127.0.0.1" https://mtls.example.com:443
+```
+**Output Expectation:** TLS handshake fails because no client certificate was presented!
+
+Now present the generated client certificate:
+```bash
+curl -v --cacert certs/client-ca.crt \
+  --cert certs/client.crt --key certs/client.key \
+  --resolve "mtls.example.com:443:127.0.0.1" \
+  https://mtls.example.com:443
+```
+**Output Expectation:** `200 OK` from `whoami`!
 
 **3. Teardown**
 ```bash
 docker compose -f mtls-docker-compose.yml down
+docker compose -f traefik-docker-compose.yml down
 ```
 
 ---
@@ -95,6 +112,7 @@ docker compose -f mtls-docker-compose.yml down
 - 📄 [`traefik.yml`](./traefik.yml) — Static config with certificates directory
 - 📄 [`dynamic-tls-certificates.yml`](./dynamic-tls-certificates.yml) — TLS store & mTLS definitions
 - 🐳 [`traefik-docker-compose.yml`](./traefik-docker-compose.yml) — Compose with certs volume mount
+- 🐳 [`mtls-docker-compose.yml`](./mtls-docker-compose.yml) — Protected app enforcing `require-client-cert@file`
 - 📜 [`generate-certs.sh`](./generate-certs.sh) — OpenSSL script generating CA, Server & Client certs
 - 🔒 [`.env.example`](./.env.example)
 

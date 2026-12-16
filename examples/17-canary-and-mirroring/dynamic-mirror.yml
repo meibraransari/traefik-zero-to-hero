@@ -1,13 +1,15 @@
 http:
   routers:
     mirror-router:
+      entryPoints:
+        - web
       rule: "Host(`mirror.example.com`)"
-      service: "app-v1@docker"
-      middlewares:
-        - "traffic-mirror"
+      service: "app-mirror"
 
-  middlewares:
-    traffic-mirror:
+  services:
+    app-mirror:
       mirroring:
-        service: "app-v2@docker"
-        percent: 10
+        service: "app-v1@docker"
+        mirrors:
+          - name: "app-v2@docker"
+            percent: 10

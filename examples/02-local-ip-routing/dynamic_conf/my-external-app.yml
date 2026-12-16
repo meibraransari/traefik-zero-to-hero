@@ -3,6 +3,8 @@ http:
     router-external:
       rule: "Host(`router.example.com`)"
       service: "service-external"
+      entryPoints:
+        - web
 
   services:
     service-external:

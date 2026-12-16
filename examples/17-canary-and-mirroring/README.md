@@ -74,29 +74,36 @@ http:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Stack**
+**1. Prepare & Start the Stack**
 ```bash
+docker network create traefik_net || true
+docker compose -f traefik-docker-compose.yml up -d
 docker compose -f canary-docker-compose.yml up -d
 ```
 
 **2. Test Canary Traffic Splitting**
 Spam a curl request to your application endpoint:
 ```bash
-for i in {1..10}; do curl -s -H Host:app.example.com http://127.0.0.1; done
+for i in {1..10}; do curl -s -H Host:app.example.com http://127.0.0.1 | grep Hostname; done
 ```
-**Output Expectation:** If your weights are 90/10, you should see 9 responses from `app-v1` and exactly 1 response from `app-v2`. The traffic is mathematically split!
+**Output Expectation:** Because weights are 9 (`app-v1`) and 1 (`app-v2`), roughly 90% of responses come from `app-v1` and 10% from `app-v2`!
+
+> 💡 **New in Traefik v3.8:** Need to duplicate both requests *and* responses to an audit/analytics service? Check out the new `tap` middleware in [Chapter 21](../21-v38-multilayer-routing-tap-and-wasm/README.md)!
 
 **3. Teardown**
 ```bash
 docker compose -f canary-docker-compose.yml down
+docker compose -f traefik-docker-compose.yml down
 ```
 
 ---
 
 ## 📁 Included Offline Example Stacks
 
+- 📄 [`traefik.yml`](./traefik.yml) — Static config with Docker & File providers
+- 🐳 [`traefik-docker-compose.yml`](./traefik-docker-compose.yml) — Traefik v3.8.2 stack mounting canary dynamic config
 - 📄 [`dynamic-canary.yml`](./dynamic-canary.yml) — Canary weighted routing config
-- 📄 [`dynamic-mirror.yml`](./dynamic-mirror.yml) — Traffic mirroring config
+- 📄 [`dynamic-mirror.yml`](./dynamic-mirror.yml) — Traffic mirroring service config
 - 🐳 [`canary-docker-compose.yml`](./canary-docker-compose.yml) — Stack with App V1 and App V2 containers
 - 🔒 [`.env.example`](./.env.example)
 

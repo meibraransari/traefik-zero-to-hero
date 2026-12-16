@@ -1,4 +1,4 @@
-# ? Traefik Master Cheat Sheet & Quick Reference
+# ⚡ Traefik v3.8 Master Cheat Sheet & Quick Reference
 
 A complete, offline reference for Docker labels, routing rules, static configs, dynamic middlewares, and CLI commands.
 
@@ -56,17 +56,17 @@ A complete, offline reference for Docker labels, routing rules, static configs, 
 
 ---
 
-## 2. Router Rule Syntax Reference
+## 2. Router Rule Syntax Reference (Traefik v3)
 
 | Matcher | Syntax | Example |
 |---------|--------|---------|
-| **Host** | `Host(\`domain.com\`)` | `Host(\`api.example.com\`, \`api2.example.com\` )` |
-| **HostRegexp** | `HostRegexp(\`{sub:[a-z]+}.example.com\`)` | Match dynamic subdomains |
+| **Host** | `Host(\`domain.com\`)` | `Host(\`api.example.com\`) || Host(\`api2.example.com\`)` |
+| **HostRegexp** | `HostRegexp(\`^[a-z]+\\.example\\.com$\`)` | Match dynamic subdomains (Go regex) |
 | **Path** | `Path(\`/login\`)` | Exact path `/login` |
 | **PathPrefix** | `PathPrefix(\`/api/v1\`)` | `/api/v1` and anything under it |
 | **Method** | `Method(\`GET\`, \`POST\`)` | HTTP verbs |
-| **Headers** | `Headers(\`X-Token\`, \`secret\`)` | Header matching |
-| **HeadersRegexp** | `HeadersRegexp(\`User-Agent\`, \`.*Mobile.*\`)` | Header regex |
+| **Header** | `Header(\`X-Token\`, \`secret\`)` | Exact header matching |
+| **HeaderRegexp** | `HeaderRegexp(\`User-Agent\`, \`.*Mobile.*\`)` | Header regex |
 | **Query** | `Query(\`page\`, \`1\`)` | Query parameter matching |
 | **ClientIP** | `ClientIP(\`192.168.1.0/24\`)` | Match client source IP |
 | **Logical AND** | `&&` | `Host(\`app.com\`) && PathPrefix(\`/admin\`)` |
@@ -79,8 +79,9 @@ A complete, offline reference for Docker labels, routing rules, static configs, 
 
 ### Basic Authentication
 ```yaml
-- "traefik.http.middlewares.auth.basicauth.users=admin:$apr1$ELgBQZx3$BFx7a9RIxh1Z0kiJG0juE/"
-# Or file based:
+# Note: Double $$ escapes $ inside Docker Compose labels!
+- "traefik.http.middlewares.auth.basicauth.users=admin:$$apr1$$ELgBQZx3$$BFx7a9RIxh1Z0kiJG0juE/"
+# Or file based (recommended):
 - "traefik.http.middlewares.auth.basicauth.usersfile=/users_credentials"
 ```
 

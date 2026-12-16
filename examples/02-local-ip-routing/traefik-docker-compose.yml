@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: "traefik:v3.7.11"
+    image: "traefik:v3.8.2"
     container_name: "traefik"
     hostname: "traefik"
     ports:
@@ -12,5 +12,5 @@ services:
       - "./dynamic_conf:/dynamic_conf:ro"
 networks:
   default:
-    name: ${DEFAULT_NETWORK:-traefik-public}
+    name: ${DEFAULT_NETWORK:-traefik_net}
     external: true

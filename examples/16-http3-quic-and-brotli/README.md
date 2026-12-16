@@ -42,13 +42,10 @@ Traefik v3 brings native, production-ready support for **HTTP/3 over QUIC** and 
 
 ## ⚙️ Configuration Setup
 
-### Step 1 — Enable HTTP/3 & Experimental Features (`traefik.yml`)
-To support HTTP/3, the entrypoint must be enabled for HTTP/3, and UDP port 443 must be opened.
+### Step 1 — Enable HTTP/3 in Static Config (`traefik.yml`)
+In Traefik v3.8, HTTP/3 is built-in (no `experimental.v3` flag needed). Enable `http3` on the `websecure` entrypoint and expose UDP port 443:
 
 ```yaml
-experimental:
-  v3: true           # If running Traefik v2.10+. In Traefik v3.0+, this is default.
-  
 entryPoints:
   websecure:
     address: ":443"
@@ -56,14 +53,18 @@ entryPoints:
       advertisedPort: 443
 ```
 
-### Step 2 — Enable Brotli Compression (Dynamic Config)
-Brotli natively compresses text/html/json better than GZIP.
+### Step 2 — Enable Zstd, Brotli & Gzip Compression (Dynamic Config)
+Traefik v3 natively supports `zstd`, `br` (Brotli), and `gzip` in priority order:
 
 ```yaml
 http:
   middlewares:
     compress-brotli:
       compress:
+        encodings:
+          - zstd
+          - br
+          - gzip
         defaultEncoding: br
 ```
 
@@ -71,9 +72,13 @@ http:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Stack**
+**1. Prepare & Start the Stack**
 ```bash
+cp -a .env.example .env
+chmod 600 acme.json
+docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
+docker compose -f docker-compose.yml up -d
 ```
 
 **2. Test HTTP/3 (QUIC)**
@@ -83,6 +88,7 @@ Visit your HTTPS domain. Check the `Protocol` column.
 
 **3. Teardown**
 ```bash
+docker compose -f docker-compose.yml down
 docker compose -f traefik-docker-compose.yml down
 ```
 

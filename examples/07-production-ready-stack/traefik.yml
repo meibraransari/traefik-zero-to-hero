@@ -1,6 +1,3 @@
-core:
-  defaultRuleSyntax: v2
-
 ## PRODUCTION STATIC CONFIGURATION
 log:
   level: INFO

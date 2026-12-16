@@ -5,6 +5,8 @@ services:
     restart: unless-stopped
     volumes:
       - "./authelia-configuration.yml:/config/configuration.yml:ro"
+      - "./users_database.yml:/config/users_database.yml:ro"
+      - "authelia_data:/config"
     environment:
       - TZ=UTC
     labels:
@@ -13,8 +15,8 @@ services:
       - "traefik.http.routers.authelia.entrypoints=websecure"
       - "traefik.http.routers.authelia.rule=Host(`auth.$MY_DOMAIN`)"
       - "traefik.http.routers.authelia.tls.certresolver=lets-encr"
-      # ForwardAuth Middleware Definition
-      - "traefik.http.middlewares.authelia-auth.forwardauth.address=http://authelia:9091/api/verify?rd=https://auth.$MY_DOMAIN/"
+      # ForwardAuth Middleware Definition (Authelia v4.38+ endpoint)
+      - "traefik.http.middlewares.authelia-auth.forwardauth.address=http://authelia:9091/api/authz/forward-auth"
       - "traefik.http.middlewares.authelia-auth.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.authelia-auth.forwardauth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Name,Remote-Email"
 
@@ -30,5 +32,8 @@ services:
 
 networks:
   default:
-    name: ${DEFAULT_NETWORK:-traefik-public}
+    name: ${DEFAULT_NETWORK:-traefik_net}
     external: true
+
+volumes:
+  authelia_data:
