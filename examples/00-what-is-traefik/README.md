@@ -92,6 +92,109 @@ Traefik cleanly separates configuration into two types:
 
 ---
 
+## 🏷️ Complete Guide to Traefik Docker Labels & Rules
+
+Before jumping into Chapter 01, here is a **complete decoder** for every Traefik label and routing rule you will use throughout this course.
+
+### 1. Anatomy of a Traefik Label
+Every Docker label follows this 6-part dot-separated structure:
+
+```
+traefik . http . routers . my-app . rule = Host(`app.example.com`)
+   │        │       │         │       │              │
+ Prefix  Protocol Section   Name   Property        Value
+```
+
+- **`traefik`**: Always starts with `traefik.` so Traefik knows the label belongs to it.
+- **Protocol (`http` / `tcp` / `udp`)**: Use `http` for websites/APIs (HTTPS uses `http` too!), `tcp` for raw streams/databases, and `udp` for UDP traffic.
+- **Section (`routers` / `middlewares` / `services`)**: Which building block you are configuring.
+- **Name (`my-app`)**: Any unique name you choose! *(Tip: Never reuse the same router/service name across two running containers, or they will collide.)*
+- **Property & Value**: The setting and its value.
+
+> ⚠️ **Golden Syntax Rule:** Inside `.rule=...`, always wrap domain/path strings in **backticks** (`` ` ``) — **never** single quotes (`'`).
+
+---
+
+### 2. Core & Network Labels
+| Label | What It Does |
+|---|---|
+| `traefik.enable=true` | Turns Traefik routing **ON** for this container (required because we set `exposedByDefault: false` for safety). |
+| `traefik.docker.network=traefik_net` | Tells Traefik which Docker network to use if the container is attached to multiple networks (prevents `504 Gateway Timeout`). |
+
+---
+
+### 3. Router Labels (`traefik.http.routers.<name>.*`)
+| Label | Example | Explanation |
+|---|---|---|
+| `.entrypoints` | `web` or `websecure` | Which EntryPoint port (`:80` HTTP or `:443` HTTPS) accepts traffic for this router. |
+| `.rule` | ``Host(`app.example.com`)`` | Condition that decides whether an incoming request matches this container. |
+| `.priority` | `100` | Tie-breaker when two rules overlap (higher number wins; default is rule length). |
+| `.middlewares` | `auth-mw,sec-headers@file` | Comma-separated middlewares applied **left-to-right** before the backend. Add `@file` if defined in `dynamic_conf/`. |
+| `.service` | `api@internal` | Explicitly binds the router to a specific service (needed for internal services like the Dashboard or custom service names). |
+
+#### All Traefik v3 Router Rule Matchers
+| Matcher | Example | Matches |
+|---|---|---|
+| **`Host`** | ``Host(`app.example.com`)`` | Exact domain (also supports wildcards like ``Host(`*.example.com`)``). |
+| **`HostRegexp`** | ``HostRegexp(`^[a-z]+\.example\.com$`)`` | Domains matching a Go regular expression (Traefik v3 syntax). |
+| **`Path`** | ``Path(`/login`)`` | Exact URL path `/login` only. |
+| **`PathPrefix`** | ``PathPrefix(`/api`)`` | `/api` and everything under it (`/api/v1/users`). |
+| **`Method`** | ``Method(`GET`, `POST`)`` | Specific HTTP methods. |
+| **`Header`** | ``Header(`X-API-Key`, `123`)`` | Request with exact header key and value (`HeaderRegexp` for regex). |
+| **`Query`** | ``Query(`version`, `2`)`` | URL query string `?version=2` (`QueryRegexp` for regex). |
+| **`ClientIP`** | ``ClientIP(`192.168.1.0/24`)`` | Requests coming from a specific IP or CIDR subnet. |
+| **`HostSNI`** | ``HostSNI(`db.example.com`)`` / ``HostSNI(`*`)`` | TLS SNI hostname for **TCP** routers (`traefik.tcp.routers.*`). |
+| **Operators** | `&&` (AND), `\|\|` (OR), `!` (NOT) | Combine rules, e.g. ``Host(`app.com`) && PathPrefix(`/api`)`` or ``Host(`a.com`) \|\| Host(`b.com`)``. |
+
+---
+
+### 4. TLS / SSL Labels (`traefik.http.routers.<name>.tls.*`)
+| Label | Example | Explanation |
+|---|---|---|
+| `.tls` | `true` | Enables HTTPS termination on this router (automatically enabled when `certresolver` is set). |
+| `.tls.certresolver` | `lets-encr` | Tells Traefik which ACME resolver (from `traefik.yml`) should automatically obtain and renew the SSL certificate. |
+| `.tls.domains[0].main` | `example.com` | Primary domain for a requested certificate (used with DNS-01 wildcards). |
+| `.tls.domains[0].sans` | `*.example.com` | Subject Alternative Names (e.g., wildcard covering all subdomains). |
+| `.tls.options` | `require-client-cert@file` | Applies a custom TLS profile (TLS 1.3 ciphers or mTLS client verification). |
+
+---
+
+### 5. Service Labels (`traefik.http.services.<name>.*`)
+| Label | Example | Explanation |
+|---|---|---|
+| `.loadbalancer.server.port` | `9000` | **Container's internal port** (mandatory if the container listens on a port other than `80`, or exposes multiple ports). |
+| `.loadbalancer.server.scheme` | `https` | Tells Traefik the backend container itself speaks HTTPS internally (default is `http`). |
+| `.loadbalancer.sticky.cookie` | `true` | Enables sticky sessions so one user stays on the same backend container replica. |
+| `.loadbalancer.healthcheck.path` | `/health` | Endpoint Traefik polls periodically (with `.interval=10s`) to skip unhealthy backends. |
+
+---
+
+### 6. Common Middleware Labels (`traefik.http.middlewares.<name>.*`)
+| Middleware Type | Example Label | What It Does |
+|---|---|---|
+| **BasicAuth** | `.basicauth.usersfile=/users_credentials` | Prompts for username/password before forwarding (Chapter 03). |
+| **RedirectScheme** | `.redirectscheme.scheme=https` | Redirects HTTP requests to HTTPS (`301`/`302`) (Chapter 06). |
+| **RateLimit** | `.ratelimit.average=100` (plus `.burst=50`) | Blocks excessive traffic spikes with `429 Too Many Requests` (Chapter 08). |
+| **Headers** | `.headers.stsSeconds=31536000` | Injects HSTS, `X-Content-Type-Options`, and custom security headers (Chapter 08). |
+| **StripPrefix** | `.stripprefix.prefixes=/api` | Strips `/api` from the path before forwarding to the backend app. |
+| **IPAllowList** | `.ipallowlist.sourcerange=192.168.1.0/24` | Restricts access to trusted LAN/VPN IPs only. |
+| **ForwardAuth** | `.forwardauth.address=http://authelia:9091/api/authz/forward-auth` | Delegates login/2FA checks to an SSO portal like Authelia (Chapter 13). |
+| **Compress** | `.compress.encodings=zstd,br,gzip` | Compresses responses automatically with Zstd, Brotli, or Gzip (Chapter 16). |
+
+> 💡 **Putting It All Together (Typical Production Container):**
+> ```yaml
+> labels:
+>   - "traefik.enable=true"
+>   - "traefik.docker.network=traefik_net"
+>   - "traefik.http.routers.myapp.entrypoints=websecure"
+>   - "traefik.http.routers.myapp.rule=Host(`myapp.example.com`)"
+>   - "traefik.http.routers.myapp.tls.certresolver=lets-encr"
+>   - "traefik.http.routers.myapp.middlewares=sec-headers@file"
+>   - "traefik.http.services.myapp.loadbalancer.server.port=8080"
+> ```
+
+---
+
 ## 🚀 Demo Time: Step-by-Step Practical
 
 This chapter is purely theoretical to explain the architecture. However, to see Traefik in action, you can peek ahead to Chapter 01!
