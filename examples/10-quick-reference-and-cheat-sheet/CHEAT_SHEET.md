@@ -79,8 +79,8 @@ A complete, offline reference for Docker labels, routing rules, static configs, 
 
 ### Basic Authentication
 ```yaml
-# Note: Double $$ escapes $ inside Docker Compose labels!
-- "traefik.http.middlewares.auth.basicauth.users=admin:$$apr1$$ELgBQZx3$$BFx7a9RIxh1Z0kiJG0juE/"
+# Default example credentials -> admin / password (Double $$ escapes $ inside Docker Compose labels!)
+- "traefik.http.middlewares.auth.basicauth.users=admin:$$apr1$$traefik1$$3.fGvNeQuHhS75X988ri11"
 # Or file based (recommended):
 - "traefik.http.middlewares.auth.basicauth.usersfile=/users_credentials"
 ```

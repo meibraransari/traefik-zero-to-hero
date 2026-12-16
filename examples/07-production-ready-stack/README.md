@@ -112,7 +112,7 @@ docker compose -f docker-compose.apps.yml up -d
 ```
 
 **2. Test the Secure Dashboard**
-Navigate to `https://traefik.yourdomain.com`. You will be prompted for BasicAuth. Enter the credentials from the `users_credentials` file. Once inside, you have full visibility into the production routing matrix!
+Navigate to `https://traefik.yourdomain.com`. You will be prompted for BasicAuth. Enter the default demo credentials (**Username:** `admin`, **Password:** `password` — or whatever you generated in `users_credentials`). Once inside, you have full visibility into the production routing matrix and Certificates view!
 
 **3. Teardown**
 ```bash

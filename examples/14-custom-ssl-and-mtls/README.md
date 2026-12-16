@@ -74,8 +74,9 @@ labels:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Generate Certificates & Start the Stack**
+**1. Prepare, Generate Certificates & Start the Stack**
 ```bash
+cp -a .env.example .env
 chmod +x generate-certs.sh
 ./generate-certs.sh
 docker network create traefik_net || true

@@ -83,18 +83,26 @@ labels:
 
 **1. Prepare & Start CrowdSec + Traefik Stack**
 ```bash
+cp -a .env.example .env
 docker network create traefik_net || true
 docker compose -f crowdsec-docker-compose.yml up -d
 
-# Generate a LAPI bouncer key inside CrowdSec and paste it into dynamic-crowdsec.yml:
+# Generate a LAPI bouncer key inside CrowdSec and paste it into dynamic-crowdsec.yml (crowdsecLapiKey):
 docker exec crowdsec cscli bouncers add traefik-bouncer
 
 docker compose -f traefik-docker-compose.yml up -d
 ```
 
 **2. Test the Security Bouncer**
-Simulate a malicious attack (e.g., trying to exploit a known vulnerability or running a dirbusting scan against your server).
-CrowdSec will parse the Traefik logs, identify the malicious behavior, and instruct the Traefik bouncer plugin to instantly drop all further connections from your IP with a `403 Forbidden`!
+1. Verify allowed traffic passes through:
+```bash
+curl -i -H "Host: secure.example.com" http://127.0.0.1
+```
+2. Simulate a ban on your local Docker gateway IP (or test IP) inside CrowdSec and verify Traefik immediately blocks it with `403 Forbidden`:
+```bash
+docker exec crowdsec cscli decisions add --ip 172.17.0.1 --duration 5m
+# Or inspect active bans: docker exec crowdsec cscli decisions list
+```
 
 **3. Teardown**
 ```bash

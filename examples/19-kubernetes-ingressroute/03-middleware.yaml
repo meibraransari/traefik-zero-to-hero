@@ -7,7 +7,7 @@ type: Opaque
 stringData:
   # admin / password (generated with: htpasswd -nb admin password)
   users: |
-    admin:$apr1$ELgBQZx3$BFx7a9RIxh1Z0kiJG0juE/
+    admin:$apr1$traefik1$3.fGvNeQuHhS75X988ri11
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware

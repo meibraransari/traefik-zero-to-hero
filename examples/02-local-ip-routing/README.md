@@ -16,9 +16,7 @@ Sometimes you have applications that aren't running in Docker (e.g., a physical 
 ## 🖼️ Architecture Diagram
 
 ![Local IP Routing Diagram](../../images/traefik_local_ip_routing.jpg)
-> **Diagram Explanation:** A high-level technical visualization of the concepts discussed in this chapter.
-
----
+> **Diagram Explanation:** Traefik watches the `dynamic_conf/` directory via its File Provider (`watch: true`). Whenever you add or edit a `.yml` file, Traefik hot-reloads the route with zero downtime and proxies incoming domain requests over your LAN to non-Docker targets like a router GUI, TrueNAS server, Raspberry Pi, or VM.
 
 ---
 
@@ -28,14 +26,14 @@ Sometimes you have applications that aren't running in Docker (e.g., a physical 
 [ Browser: router.example.com ]
             │
 ┌───────────▼───────────┐
-│        Traefik        │ ── (Reads dynamic_conf.yml)
+│     Traefik (:80)     │ ◀── (Hot-reloads dynamic_conf/*.yml)
 └───────────┬───────────┘
             │
-            │ (Routes to external IP over LAN)
+            │ (Proxies to external LAN IP)
             ▼
 ┌────────────────────────┐
-│ External Server / VM   │
-│   (192.168.1.100:80)   │
+│ External Server / NAS  │
+│   (192.168.1.50:80)    │
 └────────────────────────┘
 ```
 
@@ -43,38 +41,56 @@ Sometimes you have applications that aren't running in Docker (e.g., a physical 
 
 ## ⚙️ Configuration Setup
 
-### Dynamic File Config (`dynamic_conf/my-external-app.yml`)
+### 1. Enable the File Provider (`traefik.yml`)
+In [`traefik.yml`](./traefik.yml), Traefik watches `/dynamic_conf` and reloads changes automatically without restarting:
+```yaml
+providers:
+  file:
+    directory: "/dynamic_conf"
+    watch: true
+```
+
+### 2. Define the External Route (`dynamic_conf/my-external-app.yml`)
+In [`dynamic_conf/my-external-app.yml`](./dynamic_conf/my-external-app.yml):
 ```yaml
 http:
   routers:
-    router-gui:
+    router-external:
       rule: "Host(`router.example.com`)"
-      service: router-svc
+      service: "service-external"
       entryPoints:
         - web
 
   services:
-    router-svc:
+    service-external:
       loadBalancer:
         servers:
-          - url: "http://192.168.1.254:80"
+          - url: "http://192.168.1.50:80" # Replace with your real LAN IP
 ```
+
+### 3. Common Real-World LAN Scenarios
+- **Load balance across multiple LAN servers:** Add multiple `- url:` lines under `servers:` (`http://192.168.1.50:80`, `http://192.168.1.51:80`).
+- **Route to an app running directly on the Docker host:** Use `url: "http://host.docker.internal:8080"` and add `extra_hosts: ["host.docker.internal:host-gateway"]` to the `traefik` service in Compose (required on Linux).
+- **Route to an HTTPS LAN device with a self-signed cert (Proxmox / TrueNAS / Router):** Define a `serversTransport` with `insecureSkipVerify: true` in your dynamic file and attach `serversTransport: insecure-lan@file` to your `loadBalancer`.
+
+---
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Stack**
-Open your terminal in this chapter's folder and run:
+**1. Prepare & Start the Stack**
+Edit [`dynamic_conf/my-external-app.yml`](./dynamic_conf/my-external-app.yml) to point to a real IP/port on your LAN (or Docker host), then run:
 ```bash
 cp -a .env.example .env
+docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 ```
 
 **2. Test the Routing**
 Run the following curl command:
 ```bash
-curl -H Host:router.example.com http://127.0.0.1
+curl -H "Host: router.example.com" http://127.0.0.1
 ```
-*(Ensure you modify `dynamic_conf/my-external-app.yml` to point to a real IP address on your LAN that serves a webpage, otherwise you will get a 502 Bad Gateway).*
+*(If `192.168.1.50:80` is unreachable on your network, Traefik will return `502 Bad Gateway` / `504 Gateway Timeout`. You can also verify the file-provider router loaded cleanly in the dashboard at `http://127.0.0.1:8080/dashboard/`.)*
 
 **3. Teardown**
 ```bash
@@ -85,8 +101,9 @@ docker compose -f traefik-docker-compose.yml down
 
 ## 📁 Included Offline Example Stacks
 
-- 📄 [`traefik.yml`](./traefik.yml) — Configured to watch the `dynamic_conf` directory
-- 🐳 [`traefik-docker-compose.yml`](./traefik-docker-compose.yml) — Traefik mounting the dynamic directory
+- 📄 [`traefik.yml`](./traefik.yml) — Configured to watch the `/dynamic_conf` directory
+- 📄 [`dynamic_conf/my-external-app.yml`](./dynamic_conf/my-external-app.yml) — Dynamic router & `loadBalancer` targeting a LAN IP
+- 🐳 [`traefik-docker-compose.yml`](./traefik-docker-compose.yml) — Traefik mounting `./dynamic_conf`
 - 🔒 [`.env.example`](./.env.example)
 
 ---

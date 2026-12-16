@@ -63,8 +63,9 @@ labels:
 ## 🚀 Demo Time: Step-by-Step Practical
 
 **1. Prepare & Start the Stack**
-*(Ensure Tailscale is running on your host and `/var/run/tailscale/tailscaled.sock` exists. Replace `machine-name.ts.net` with your Tailnet MagicDNS name.)*
+*(Ensure Tailscale is running on your Linux host, `/var/run/tailscale/tailscaled.sock` exists, and MagicDNS + HTTPS Certificates are enabled in your Tailscale Admin Console. Replace `machine-name.ts.net` with your Tailnet MagicDNS name.)*
 ```bash
+cp -a .env.example .env
 docker network create traefik_net || true
 docker compose -f traefik-tailscale-docker-compose.yml up -d
 ```

@@ -19,8 +19,8 @@ Each chapter below contains dedicated offline documentation, architectural diagr
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
 | **00** | 💡 **What is Traefik?** | Architecture, 4 core building blocks, Static vs Dynamic config, Traefik vs Nginx | [📖 Read Chapter 00](./examples/00-what-is-traefik/README.md) |
-| **01** | 🐳 **Routing to Docker Containers** | Service discovery, custom bridge network, Docker container labels | [📖 Read Chapter 01](./examples/01-docker-routing/README.md) |
-| **02** | 🖥️ **Routing to Local IP Addresses** | Dynamic file provider, loadBalancer, LAN servers & VMs (`10.0.19.5:80`) | [📖 Read Chapter 02](./examples/02-local-ip-routing/README.md) |
+| **01** | 🐳 **Routing to Docker Containers** | Socket auto-discovery, `exposedByDefault: false`, `traefik_net` & container labels | [📖 Read Chapter 01](./examples/01-docker-routing/README.md) |
+| **02** | 🖥️ **Routing to Local IP Addresses** | Hot-reloading File Provider (`dynamic_conf`), `loadBalancer` for LAN/NAS/VMs & host apps | [📖 Read Chapter 02](./examples/02-local-ip-routing/README.md) |
 | **03** | 🔑 **Middlewares (BasicAuth)** | Password hashing, authentication middleware, middleware chaining | [📖 Read Chapter 03](./examples/03-middlewares-basicauth/README.md) |
 | **04** | 🔒 **Let's Encrypt — HTTP Challenge** | Automated SSL via ACME HTTP-01 on port 80, switching to `websecure` | [📖 Read Chapter 04](./examples/04-letsencrypt-http-challenge/README.md) |
 | **05** | 🌐 **Let's Encrypt — DNS Challenge** | Wildcard SSL (`*.domain.com`) via Cloudflare API without exposing port 80 | [📖 Read Chapter 05](./examples/05-letsencrypt-dns-challenge-cloudflare/README.md) |
@@ -44,14 +44,27 @@ Each chapter below contains dedicated offline documentation, architectural diagr
 
 ---
 
-## ⚡ Prerequisites
+## ⚡ Prerequisites & First-Time Lab Setup
 
-Before starting, ensure you have:
+### 1. Required for All Local Labs (No Domain Needed!)
+Chapters **00–03, 06, 08–12, 14, 16–17, 21–22** run **100% locally** on `127.0.0.1` using `curl -H "Host: ..."` or `/etc/hosts`:
+- 🐳 **Docker & Docker Compose** installed and running
+- 🔧 **`curl`** (for testing routes from your terminal)
 
-- 🐳 **Docker & Docker Compose** installed and operational
-- 🌍 A registered **domain name** (e.g. `example.com`)
-- ☁️ **Cloudflare** (or your DNS provider) managing your domain records
-- 🔓 **Ports 80 & 443** (TCP & UDP) forwarded/open in your firewall / router
+### 2. Required Only for Public SSL / Cloud / Cluster Labs
+- 🌍 A registered **domain name** + public **Ports 80 & 443** (Chapters **04, 07, 13**)
+- ☁️ A **Cloudflare** account & scoped DNS API Token (Chapters **05, 07**)
+- 🦖 A **Tailscale** account (Chapter **18**) or **Kubernetes / K3s** cluster (Chapters **19, 20**)
+
+### 3. One-Time Setup & Golden Lab Rule
+```bash
+git clone https://github.com/meibraransari/traefik-zero-to-hero.git
+cd traefik-zero-to-hero
+docker network create traefik_net
+```
+
+> ⚠️ **Golden Rule Before Switching Chapters:**
+> Every chapter runs its own `traefik` container on ports `80` / `443`. **Always run `docker compose -f <file> down`** at the end of a chapter before starting the next chapter—otherwise Docker will say `port is already allocated` or `container name "/traefik" is already in use`!
 
 ---
 

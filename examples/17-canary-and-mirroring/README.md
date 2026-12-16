@@ -76,6 +76,7 @@ http:
 
 **1. Prepare & Start the Stack**
 ```bash
+cp -a .env.example .env
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 docker compose -f canary-docker-compose.yml up -d

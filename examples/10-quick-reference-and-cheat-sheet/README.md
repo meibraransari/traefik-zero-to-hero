@@ -51,6 +51,13 @@ This chapter acts as a reference library. There is no stack to deploy here!
 
 **What to do next:**
 Keep the `CHEAT_SHEET.md` open in a side panel whenever you are building a new `docker-compose.yml` file to quickly copy-paste labels and syntax.
+When copying `traefik-production-template.yml` and `docker-compose.template.yml` into a real project, remember to run:
+```bash
+cp -a .env.example .env
+touch acme.json && chmod 600 acme.json
+mkdir -p dynamic_conf
+docker network create traefik_net || true
+```
 
 ---
 

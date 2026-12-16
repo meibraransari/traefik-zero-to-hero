@@ -46,12 +46,15 @@ Middlewares are pieces of logic that modify a request before it hits your servic
 
 ## ⚙️ Configuration Setup
 
-### Step 1 — Generate a Password Hash
-Traefik requires hashed passwords (`htpasswd`). Generate one:
-create a new file - users_credentials containing username:passwords pairs, htpasswd style
+### Step 1 — Generate a Password Hash (Optional — Demo Hash Included)
+Traefik requires hashed passwords (`htpasswd`). The repo already includes a ready-to-use `users_credentials` file with **Username:** `admin` and **Password:** `password`. To create your own password hash:
 ```bash
-apt install apache2-utils -y
-htpasswd -Bbn admin 'MySecretPassword123' >> users_credentials # replace user name and password
+# Using Apache htpasswd (Ubuntu/Debian)
+sudo apt install apache2-utils -y
+htpasswd -Bbn admin 'MySecretPassword123' > users_credentials
+
+# Or using Docker without installing anything locally:
+docker run --rm httpd:alpine htpasswd -nbB admin 'MySecretPassword123' > users_credentials
 ```
 
 ### Step 2 — Define the Middleware
@@ -70,32 +73,27 @@ labels:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Stack**
+**1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env
+docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
-# users_credentials already mounted in above compose file
+# users_credentials already mounted in traefik-docker-compose.yml
 docker compose -f whoami-docker-compose.yml up -d
-# Middleware already configured in above compose file
 ```
 
 **2. Test the Authentication**
-Open your browser and navigate to `http://whoami.example.com` (Ensure your `/etc/hosts` file maps this to `127.0.0.1`). 
-- A popup will appear asking for a Username and Password!
-- Enter the credentials defined in the labels (or the `users_credentials` file).
-- E.g., Username: `user`, Password: `password`
+Using `curl` (no DNS or `/etc/hosts` needed!):
+- Default demo credentials in `users_credentials`: **Username:** `admin`, **Password:** `password`.
 
-```
+```bash
+# 1. Without credentials -> expect 401 Unauthorized
 curl -i -H "Host: whoami.example.com" http://127.0.0.1
-# You should get something like:
-# HTTP/1.1 401 Unauthorized
 
-# Change password with your passsword.
-curl -i -u admin:YOUR_PASSWORD \
-  -H "Host: whoami.example.com" \
-  http://127.0.0.1
-# You should then get the whoami response.
+# 2. With credentials -> expect 200 OK + whoami response
+curl -i -u admin:password -H "Host: whoami.example.com" http://127.0.0.1
 ```
+*(Or open `http://whoami.example.com` in your browser if `/etc/hosts` maps `whoami.example.com` to `127.0.0.1`.)*
 
 **3. Teardown**
 ```bash

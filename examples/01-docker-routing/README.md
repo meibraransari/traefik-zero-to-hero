@@ -18,62 +18,79 @@ Traefik shines with Docker. It listens to the Docker daemon and automatically ge
 ## 🖼️ Docker Routing Architecture
 
 ![Traefik Routing Flow](../../images/traefik_routing_flow.jpg)
-> **Diagram Explanation:** The diagram illustrates how a client's request hits the Traefik proxy, which automatically queries the Docker Daemon. By matching the requested domain against the container's labels, Traefik natively routes traffic to the correct backend container without any manual configuration files.
+> **Diagram Explanation:** A client sends an HTTP request to Traefik on Port 80 (`web`). Traefik continuously watches Docker events via `/var/run/docker.sock`, matches the `Host(\`whoami.example.com\`)` rule from the container's labels, and proxies the request over the shared `traefik_net` bridge network to the target container.
 
 ---
 
 ## 🏗️ Docker Dynamic Auto-Discovery
 
 ```
-[ Browser: app.example.com ]
-            │
-┌───────────▼───────────┐
-│        Traefik        │ ── (Reads Docker Daemon events) ──┐
-└───────────┬───────────┘                                   │
-            │                                               ▼
-            │ (Matches Host(`app.example.com`))   ┌───────────────────┐
-            │                                     │ Docker Container  │
-            └───────────────────────────────────▶ │  (nginx/whoami)   │
-                                                  └───────────────────┘
+[ Browser: whoami.example.com ]
+              │
+ ┌────────────▼────────────┐
+ │      Traefik (:80)      │ ◀── (Watches /var/run/docker.sock events) ──┐
+ └────────────┬────────────┘                                             │
+              │                                                          │
+              │ (Matches Host(`whoami.example.com`) over traefik_net)   │
+              ▼                                                          │
+   ┌─────────────────────┐                                               │
+   │  Docker Container   │ ── (Labels: traefik.enable=true, Host, Port) ─┘
+   │  (whoami / nginx)   │
+   └─────────────────────┘
 ```
 
 ---
 
-## ⚙️ Docker Label Syntax
+## ⚙️ Key Concepts & Docker Label Syntax
 
-When running an application alongside Traefik, you tell Traefik how to route to it using Docker labels:
+### 1. Why `exposedByDefault: false`?
+In [`traefik.yml`](./traefik.yml), we set `providers.docker.exposedByDefault: false`. This is an important security safeguard: Traefik ignores **all** containers (databases, Redis, internal workers) unless you explicitly opt them in with `traefik.enable=true`.
+
+### 2. Essential Container Labels
+Attach these labels to any application container you want Traefik to expose:
 
 ```yaml
 labels:
   - "traefik.enable=true"
-  - "traefik.http.routers.my-app.rule=Host(`app.example.com`)"
   - "traefik.http.routers.my-app.entrypoints=web"
+  - "traefik.http.routers.my-app.rule=Host(`app.$MY_DOMAIN`)"
+  # Optional if the container exposes a single port (e.g., 80);
+  # REQUIRED if it exposes multiple ports or a custom port (e.g., Portainer on 9000):
   - "traefik.http.services.my-app.loadbalancer.server.port=80"
 ```
 
+### 3. Shared Network & Multi-Network Containers
+Traefik and your app containers must share the same Docker bridge network (`traefik_net`). If a container is connected to **two or more** networks (for example, `traefik_net` and a private `db_net`), add this label so Traefik always picks the right IP:
+```yaml
+  - "traefik.docker.network=traefik_net"
+```
+
+---
+
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Start the Stack**
+**1. Prepare & Start the Stack**
 Open your terminal in this chapter's folder and run:
 ```bash
 cp -a .env.example .env
-docker network create traefik_net
+docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 docker compose -f whoami-docker-compose.yml up -d
 ```
 
 **2. Test the Routing**
-Open your browser or run:
+Run `curl` (simulating a browser `Host` header without needing DNS or `/etc/hosts`):
 ```bash
-curl -H Host:whoami.example.com http://127.0.0.1
+curl -H "Host: whoami.example.com" http://127.0.0.1
 ```
-*(Note: If you don't have a local DNS or `/etc/hosts` entry for `whoami.example.com`, the `curl` command with the Host header perfectly simulates a real browser request!)*
+You can also open the Traefik dev dashboard at `http://127.0.0.1:8080/dashboard/` to see the auto-discovered `whoami` router and service live!
+
+*(Optional)* Try spinning up the other included apps (`nginx-docker-compose.yml`, `apache-docker-compose.yml`, or `portainer-docker-compose.yml`—notice Portainer explicitly sets `loadbalancer.server.port=9000`!).
 
 **3. What Just Happened?**
-- You sent an HTTP request on Port 80 to your local machine.
-- Traefik intercepted it, read the `Host: whoami.example.com` header.
-- Traefik looked at the Docker daemon, found the container with the matching label `traefik.http.routers.whoami.rule=Host(\`whoami.example.com\`)`.
-- Traefik seamlessly forwarded the traffic to that container and returned the response.
+- You sent an HTTP request on Port 80 to your local machine with `Host: whoami.example.com`.
+- Traefik read the container's labels from the Docker socket and matched `Host(\`whoami.example.com\`)`.
+- Traefik forwarded the request over `traefik_net` to the `whoami` container's port `80` and returned the container metadata.
 
 **4. Teardown**
 ```bash

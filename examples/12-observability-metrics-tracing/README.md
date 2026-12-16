@@ -116,12 +116,14 @@ accessLog:
 
 **1. Prepare & Start the Stack**
 ```bash
+cp -a .env.example .env
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 ```
 
 **2. Test the Control Room**
-- **Prometheus:** Navigate to `http://localhost:9090` (Target `traefik:8082` should show `UP`).
+- **Raw Metrics:** Run `curl -s http://127.0.0.1:8082/metrics | head -n 20` to verify Traefik's Prometheus exporter is emitting live metrics.
+- **Prometheus:** Navigate to `http://localhost:9090` (Status → Targets: `traefik:8082` should show `UP`).
 - **Grafana:** Navigate to `http://localhost:3000` (`admin` / `admin`) and add Prometheus (`http://prometheus:9090`) as a data source.
 - **Jaeger:** Navigate to `http://localhost:16686`. Send a few web requests to your apps, then search Jaeger to see a visual timeline of exactly how long Traefik took to process the request!
 

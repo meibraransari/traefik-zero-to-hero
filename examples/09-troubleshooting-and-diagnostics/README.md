@@ -62,6 +62,7 @@ python diag-inspect-acme.py ../05-letsencrypt-dns-challenge-cloudflare/acme.json
 
 **1. Prepare & Start the Debug Stack**
 ```bash
+cp -a .env.example .env
 chmod 600 acme.json
 docker network create traefik_net || true
 docker compose -f traefik-debug-docker-compose.yml up -d
