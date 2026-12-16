@@ -5,6 +5,7 @@ $containers = @(
   "traefik", "traefik-debug", "traefik-tailscale", "socket-proxy",
   "whoami", "nginx", "apache", "portainer",
   "api-users", "api-orders", "api-service", "backend-app",
+  "broken-red-router", "broken-502-app",
   "postgres", "redis", "prometheus", "jaeger", "grafana",
   "authelia", "protected-whoami", "secure-app", "crowdsec", "whoami-target",
   "app-brotli", "app-v1", "app-v2", "app-api", "app-web", "tap-collector",

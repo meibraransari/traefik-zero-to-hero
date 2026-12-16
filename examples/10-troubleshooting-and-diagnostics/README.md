@@ -60,34 +60,46 @@ python diag-inspect-acme.py ../07-letsencrypt-dns-challenge-cloudflare/acme.json
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-**1. Prepare & Start the Debug Stack**
+**1. Prepare & Start the Debug Stack + Broken Practice Apps**
 ```bash
 cp -a .env.example .env
 chmod 600 acme.json
 docker network create traefik_net || true
 docker compose -f traefik-debug-docker-compose.yml up -d
+docker compose -f broken-demo-docker-compose.yml up -d
 ```
 
-**2. Inspect the ACME JSON (Certificates)**
-Run the included python script to safely parse your SSL certificates without corrupting the file:
-```bash
-python diag-inspect-acme.py ../07-letsencrypt-dns-challenge-cloudflare/acme.json
-```
-This will print out all domains that Traefik successfully acquired SSL certificates for.
-
-**3. 🔍 Inspect in Traefik Dashboard (Red / Yellow Errors)**
+**2. 🔍 Diagnose Bug #1 in Traefik Dashboard (`Red` Router)**
 Open **`http://127.0.0.1:8080/dashboard/`**:
-- Check **Overview** for any **Red** (error) or **Yellow** (warning) counters across HTTP/TCP/UDP.
-- Click any red Router or Middleware to read the exact configuration error message directly in the UI—this is often faster than grepping container logs!
+- On **Overview**, notice the **Red Error** count on HTTP Routers.
+- Go to **HTTP → Routers** and click **`broken-red@docker`**—the UI shows the exact error: `middleware "does-not-exist@docker" does not exist`.
 
-**4. Read the Debug Logs**
+**3. Diagnose Bug #2 Using `diag-test-routing` & JSON Access Logs (`502 Bad Gateway`)**
+Run the included routing test script against `badport.example.com`:
 ```bash
-docker logs -f traefik-debug
+# Linux / macOS:
+chmod +x diag-test-routing.sh
+./diag-test-routing.sh 127.0.0.1 badport.example.com
+
+# Windows PowerShell:
+# .\diag-test-routing.ps1 -ServerIp 127.0.0.1 -Domain badport.example.com
 ```
-Watch the real-time debug output as requests hit the proxy to understand exactly how routers and middlewares are evaluated.
+You will get `502 Bad Gateway`! Inspect Traefik's filtered 4xx/5xx JSON access log and debug logs:
+```bash
+docker exec traefik-debug tail -n 10 /var/log/traefik/access.log
+docker logs --tail 30 traefik-debug
+```
+*(Try fixing both bugs in `broken-demo-docker-compose.yml`: remove the `middlewares=does-not-exist` label and change `port=9999` to `port=80`, then re-run `docker compose -f broken-demo-docker-compose.yml up -d` and watch everything turn Green!)*
+
+**4. Inspect `acme.json` Certificates (Optional)**
+Run the included python script to safely parse SSL certificates without corrupting the file:
+```bash
+python3 diag-inspect-acme.py ../07-letsencrypt-dns-challenge-cloudflare/acme.json
+```
 
 **5. Teardown**
 ```bash
+docker compose -f broken-demo-docker-compose.yml down
 docker compose -f traefik-debug-docker-compose.yml down
 ```
 
@@ -97,9 +109,11 @@ docker compose -f traefik-debug-docker-compose.yml down
 
 - 📄 [`traefik-debug.yml`](./traefik-debug.yml) — Configuration with DEBUG level logging
 - 🐳 [`traefik-debug-docker-compose.yml`](./traefik-debug-docker-compose.yml)
+- 🐳 [`broken-demo-docker-compose.yml`](./broken-demo-docker-compose.yml) — Practice stack with intentional errors to debug
 - 🐍 [`diag-inspect-acme.py`](./diag-inspect-acme.py) — Python script to read ACME certs safely
 - 📜 [`diag-test-routing.sh`](./diag-test-routing.sh) — Bash script to test container networking
 - 📜 [`diag-test-routing.ps1`](./diag-test-routing.ps1) — PowerShell script equivalent
+- 🔒 [`.env.example`](./.env.example)
 
 ---
 

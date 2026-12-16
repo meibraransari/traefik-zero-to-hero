@@ -1,0 +1,27 @@
+name: ch10-broken-demo
+
+services:
+  # Bug 1: References a non-existent middleware -> turns RED in the Dashboard & Traefik logs!
+  broken-red-router:
+    image: "traefik/whoami"
+    container_name: "broken-red-router"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.broken-red.entrypoints=web"
+      - "traefik.http.routers.broken-red.rule=Host(`red.example.com`)"
+      - "traefik.http.routers.broken-red.middlewares=does-not-exist"
+
+  # Bug 2: Wrong internal container port (9999 instead of 80) -> returns 502 Bad Gateway!
+  broken-502-app:
+    image: "traefik/whoami"
+    container_name: "broken-502-app"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.broken-502.entrypoints=web"
+      - "traefik.http.routers.broken-502.rule=Host(`badport.example.com`)"
+      - "traefik.http.services.broken-502.loadbalancer.server.port=9999"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

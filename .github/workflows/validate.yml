@@ -1,0 +1,80 @@
+name: Validate Traefik Zero-to-Hero Repo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate markdown links, chapter diagrams, and Python scripts
+        run: |
+          python3 - <<'EOF'
+          import os, re, glob
+
+          repo = os.getcwd()
+          ex_dir = os.path.join(repo, 'examples')
+
+          md_files = [os.path.join(repo, 'README.md')] + sorted(glob.glob(os.path.join(ex_dir, '**', '*.md'), recursive=True))
+          link_errors = []
+          for mf in md_files:
+              txt = open(mf, encoding='utf-8').read()
+              for m in re.finditer(r'\[[^\]]+\]\(([^)]+)\)', txt):
+                  target = m.group(1).split('#')[0]
+                  if target.startswith(('http://', 'https://')) or not target:
+                      continue
+                  resolved = os.path.normpath(os.path.join(os.path.dirname(mf), target))
+                  if not os.path.exists(resolved):
+                      link_errors.append((os.path.relpath(mf, repo), target))
+          assert not link_errors, f'Broken links: {link_errors}'
+
+          for ch in sorted(os.listdir(ex_dir)):
+              p = os.path.join(ex_dir, ch)
+              if not os.path.isdir(p):
+                  continue
+              r = open(os.path.join(p, 'README.md'), encoding='utf-8').read()
+              assert re.findall(r'!\[[^\]]*\]\(([^)]+)\)', r), f'Missing diagram in {ch}'
+
+          print(f'Verified {len(md_files)} markdown files and all chapter diagrams.')
+          EOF
+          python3 -m py_compile examples/10-troubleshooting-and-diagnostics/diag-inspect-acme.py
+
+      - name: Validate all Docker Compose configurations
+        run: |
+          python3 - <<'EOF'
+          import os, glob, shutil, subprocess, sys
+
+          ex_dir = os.path.join(os.getcwd(), 'examples')
+          compose_files = sorted(glob.glob(os.path.join(ex_dir, '**', '*docker-compose*.yml'), recursive=True))
+          for cf in compose_files:
+              ch_dir = os.path.dirname(cf)
+              env_ex = os.path.join(ch_dir, '.env.example')
+              env_file = os.path.join(ch_dir, '.env')
+              created = False
+              try:
+                  if os.path.exists(env_ex) and not os.path.exists(env_file):
+                      shutil.copyfile(env_ex, env_file)
+                      created = True
+                  cmd = ['docker', 'compose']
+                  if os.path.exists(env_ex):
+                      cmd += ['--env-file', env_ex]
+                  cmd += ['-f', cf, 'config', '--quiet']
+                  res = subprocess.run(cmd, cwd=ch_dir, capture_output=True, text=True)
+                  if res.returncode != 0:
+                      print(f'FAIL {cf}: {res.stderr}')
+                      sys.exit(1)
+              finally:
+                  if created and os.path.exists(env_file):
+                      os.remove(env_file)
+          print(f'All {len(compose_files)} Docker Compose files passed!')
+          EOF

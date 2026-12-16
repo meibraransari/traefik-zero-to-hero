@@ -82,7 +82,10 @@ Chapters **00–04, 06, 09–13, 15–20** run **100% locally** on `127.0.0.1` u
 ```bash
 git clone https://github.com/meibraransari/traefik-zero-to-hero.git
 cd traefik-zero-to-hero
-docker network create traefik_net
+
+# Recommended one-command prep (creates traefik_net, copies .env.example -> .env, sets chmod 600 acme.json):
+./scripts/prepare-labs.sh        # Linux / macOS
+# .\scripts\prepare-labs.ps1     # Windows PowerShell
 ```
 
 > ⚠️ **Golden Rule Before Switching Chapters:**
