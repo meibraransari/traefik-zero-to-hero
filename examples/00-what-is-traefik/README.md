@@ -84,6 +84,91 @@ Traefik processes every incoming request through four sequential stages, fed con
 
 ---
 
+## 🧩 Complete Traefik Component Map (Everything Under the Hood)
+
+Beginners often think Traefik is *only* HTTP Routers + Middlewares + LoadBalancer. In reality, Traefik v3.8 has a complete modular architecture covering **all protocol layers, traffic shaping, outbound transports, TLS, operations, observability, and custom plugins**.
+
+![Complete Traefik Component Map](../../images/traefik_all_components_map.jpg)
+> **Diagram Explanation:** Every request travels left-to-right from **EntryPoints** (network ports) &rarr; **Routers & TLS** &rarr; **Middlewares & Plugins** &rarr; **Services** &rarr; **ServersTransport** &rarr; your **Backends**, while **Providers**, **Operations**, and **Observability** run alongside to configure, expose, and monitor Traefik itself.
+
+### 1. The 3 Protocol Stacks (`http`, `tcp`, `udp`)
+Traefik is not just an HTTP web proxy — it routes three separate network protocol stacks, each with its own routers, middlewares, and services:
+
+| Stack | Label / YAML Prefix | Common Use Cases | Key Features | Where Covered |
+|---|---|---|---|---|
+| **HTTP / HTTPS** | `http.*` | Websites, REST APIs, gRPC, WebSockets, **HTTP/3 (QUIC)** | Path/Host rules, Auth, Redirects, Compression | [Ch 01](../01-docker-routing/README.md), [Ch 04](../04-middlewares-basicauth/README.md), [Ch 17](../17-http3-quic-and-brotli/README.md) |
+| **TCP** | `tcp.*` | PostgreSQL, Redis, SSH, MQTT, encrypted non-HTTP | Matches on **`HostSNI(...)`**, supports **TLS Passthrough** | [Ch 12](../12-tcp-udp-routing/README.md) |
+| **UDP** | `udp.*` | DNS, WireGuard VPN, game servers | Port-based forwarding (`:port/udp` EntryPoint) | [Ch 12](../12-tcp-udp-routing/README.md) |
+
+> 💡 **EntryPoint Defaults & Graceful Shutdown (`entryPoints.*`):**
+> You can attach defaults directly to an EntryPoint so every router inherits them automatically — such as `http.redirections` (Ch 06), default `http.tls` (Ch 09), `http3` (Ch 17), or `transport.lifeCycle.graceTimeout` so Traefik finishes active requests before shutting down cleanly during upgrades.
+
+---
+
+### 2. All 4 Service Types (`http.services.*`)
+A **Service** does more than simple round-robin across servers — Traefik supports four service patterns plus v3.8 layered routing:
+
+| Service Type | What It Does | Key Options / Strategies | Where Covered |
+|---|---|---|---|
+| **1. `loadBalancer`** | Sends requests to backend container/IP instances | Strategies: `wrr` (default), `p2c`, `hrw`, `leasttime`; plus `sticky` cookies & `healthCheck` | [Ch 01](../01-docker-routing/README.md), [Ch 03](../03-local-ip-routing/README.md), [Ch 09](../09-advanced-configuration/README.md) |
+| **2. `weighted`** | Splits traffic across multiple distinct services by weight % | Ideal for **Canary / Blue-Green** rollouts (e.g., 90% `v1`, 10% `v2`) | [Ch 18](../18-canary-and-mirroring/README.md) |
+| **3. `mirroring`** | Clones a % of live requests asynchronously to a shadow service | Client still gets the primary response; zero impact testing (`percent`) | [Ch 18](../18-canary-and-mirroring/README.md) |
+| **4. `failover`** | Switches from a `main` service to a `fallback` service automatically | Triggered by active `healthCheck` status for High Availability | [Ch 20](../20-resilience-failover-spiffe-and-security/README.md) |
+
+*(New in Traefik v3.6–v3.8: **Service Middlewares** `service.middlewares` and multi-layer **`parentRefs`** routing — covered in [Chapter 19](../19-v38-multilayer-routing-tap-and-wasm/README.md)!)*
+
+---
+
+### 3. TLS & Certificate Components (`certificatesResolvers` & `tls.*`)
+SSL/HTTPS in Traefik is split into four clean pieces — plus three ways TLS can flow:
+
+| Component | Config Type | Role | Where Covered |
+|---|---|---|---|
+| **`certificatesResolvers`** | Static (`traefik.yml`) | Automatically fetches & renews certs via ACME (Let's Encrypt **HTTP-01**, **DNS-01**, **TLS-ALPN-01**) or **Tailscale** | [Ch 05](../05-letsencrypt-http-challenge/README.md), [Ch 07](../07-letsencrypt-dns-challenge-cloudflare/README.md), [Ch 21](../21-tailscale-integration/README.md) |
+| **`tls.certificates`** | Dynamic (`dynamic_conf`) | Manually loads custom `.crt`/`.key` certificates (corporate/internal CA) | [Ch 15](../15-custom-ssl-and-mtls/README.md) |
+| **`tls.stores.default`** | Dynamic (`dynamic_conf`) | Defines the global fallback certificate when a client connects without a matching SNI domain | [Ch 15](../15-custom-ssl-and-mtls/README.md) |
+| **`tls.options`** | Dynamic (`dynamic_conf`) | Enforces TLS 1.2/1.3 versions, cipher suites, `sniStrict`, and **Mutual TLS (`clientAuth`)** | [Ch 09](../09-advanced-configuration/README.md), [Ch 15](../15-custom-ssl-and-mtls/README.md) |
+
+- **3 TLS Modes Beginners Should Know:**
+  1. **TLS Termination (Most Common):** Client &harr; HTTPS &harr; **Traefik decrypts** &harr; plain HTTP &harr; Backend container.
+  2. **TLS Passthrough (TCP):** Client &harr; encrypted TLS passes *untouched* through `tcp.routers` (`tls.passthrough: true`) &rarr; Backend decrypts it (Ch 12).
+  3. **End-to-End Re-Encryption:** Client &harr; HTTPS &harr; Traefik &harr; HTTPS (`server.scheme=https` + `ServersTransport`) &harr; HTTPS Backend.
+
+---
+
+### 4. Outbound Transport (`ServersTransport` — Traefik &rarr; Backends)
+While **EntryPoints** control the *front door* (Client &rarr; Traefik), **`http.serversTransports` / `tcp.serversTransports`** control the *back door* (Traefik &rarr; Backend containers/servers):
+- **`insecureSkipVerify: true`** — Trusts a backend's self-signed HTTPS certificate internally.
+- **`rootCAs` & `certificates`** — Verifies custom backend CAs or presents a client cert from Traefik to the backend.
+- **`forwardingTimeouts`** — Controls `dialTimeout`, `responseHeaderTimeout`, `idleConnTimeout`, and HTTP/2 `readIdleTimeout` / `pingTimeout`.
+- **Zero-Trust Identity (`spiffe`)** — Enables automatic **SPIFFE/SPIRE** mTLS between Traefik and backend workloads ([Ch 20](../20-resilience-failover-spiffe-and-security/README.md)).
+
+---
+
+### 5. Operations & Control Components (`api`, `ping`, `global`)
+Traefik includes built-in components to monitor and manage Traefik itself:
+- **`api` (`api@internal`):** Powers the **Traefik Dashboard UI** and read-only JSON REST API (`/api/rawdata`, `/api/http/routers`). Use `insecure: true` only in local labs ([Ch 02](../02-traefik-dashboard/README.md)); always protect it with HTTPS + auth in production ([Ch 08](../08-production-ready-stack/README.md)).
+- **`ping` (`ping@internal`):** Exposes a lightweight `/ping` endpoint (`200 OK`) so Docker `HEALTHCHECK`, cloud Load Balancers (AWS ALB/NLB), or HAProxy/Keepalived know Traefik is alive and ready (`entryPoint`, `manualRouting`).
+- **`global`:** Controls Traefik-wide options such as `checkNewVersion` and `sendAnonymousUsage`.
+
+---
+
+### 6. Observability Pillars (`log`, `accessLog`, `metrics`, `tracing`)
+Instead of guessing why a request failed, Traefik exposes 4 observability components ([Ch 10](../10-troubleshooting-and-diagnostics/README.md), [Ch 13](../13-observability-metrics-tracing/README.md)):
+1. **`log` (Traefik Process Log):** Traefik's own startup messages, provider errors, and ACME SSL events (`level: INFO` or `DEBUG`).
+2. **`accessLog` (Per-Request HTTP Log):** Records every incoming client request (IP, path, status code, duration, chosen router/service) in CLF or JSON format.
+3. **`metrics`:** Exports real-time traffic counters and latency histograms to **Prometheus**, **OpenTelemetry (OTLP)**, Datadog, InfluxDB v2, or StatsD.
+4. **`tracing`:** Captures distributed end-to-end request spans via **OpenTelemetry**, Jaeger, Zipkin, or Datadog — and can even be toggled per router with `observability: { metrics, accessLogs, tracing }`.
+
+---
+
+### 7. Plugin Engine (`experimental.plugins` & `localPlugins`)
+Want custom logic that isn't built into Traefik? Extend Traefik dynamically using two sandboxed runtimes ([Ch 16](../16-plugins-and-crowdsec/README.md), [Ch 19](../19-v38-multilayer-routing-tap-and-wasm/README.md)):
+- **Yaegi (Go Interpreter — `v1` & `v2`):** Runs Go middleware plugins at runtime without recompiling Traefik (e.g., CrowdSec bouncer in Ch 16). Traefik `v3.8+` adds **Yaegi v2** (`defaultRuntimeVersion: v2`) with memory/execution guardrails.
+- **WebAssembly (`http-wasm`):** Runs compiled `.wasm` middleware binaries written in Rust, Go, or C++ inside a strict sandbox.
+
+---
+
 ## ⚙️ Static vs Dynamic Configuration
 
 ![Traefik Static vs Dynamic Configuration Workflow](../../images/traefik_static_vs_dynamic.jpg)
@@ -92,22 +177,24 @@ Traefik processes every incoming request through four sequential stages, fed con
 Traefik cleanly separates configuration into two types:
 
 ```
-+---------------------------------------------------------+
-|  STATIC CONFIGURATION  (traefik.yml / CLI flags)        |
-|  * EntryPoints definitions (:80, :443)                  |
-|  * Providers (docker, file, kubernetes)                 |
-|  * Certificate resolvers (ACME Let's Encrypt)           |
-|  * Log levels & Access logs                             |
-|  Note: Loaded ONCE at startup (requires restart)        |
-+---------------------------------------------------------+
++-------------------------------------------------------------+
+|  STATIC CONFIGURATION  (traefik.yml / CLI flags)            |
+|  * EntryPoints definitions (:80, :443, :port/udp)           |
+|  * Providers (docker, swarm, file, kubernetes, kv)          |
+|  * Certificate resolvers (ACME Let's Encrypt / Tailscale)   |
+|  * Operations (api, ping, global) & Plugins (experimental)  |
+|  * Observability (log, accessLog, metrics, tracing)         |
+|  Note: Loaded ONCE at startup (requires restart)            |
++-------------------------------------------------------------+
 
-+---------------------------------------------------------+
-|  DYNAMIC CONFIGURATION  (Docker Labels / File Provider) |
-|  * Routers & Host matching rules                        |
-|  * Middlewares (Auth, Rate Limits, Headers)             |
-|  * Services & Load balancing targets                    |
-|  Note: Reloaded AUTOMATICALLY in real-time (no restart) |
-+---------------------------------------------------------+
++-------------------------------------------------------------+
+|  DYNAMIC CONFIGURATION  (Docker Labels / File Provider)     |
+|  * HTTP / TCP / UDP Routers & matching rules                |
+|  * Middlewares (Auth, Rate Limits, Headers, Redirects)      |
+|  * Services (loadBalancer, weighted, mirroring, failover)   |
+|  * ServersTransports & TLS (certificates, stores, options)  |
+|  Note: Reloaded AUTOMATICALLY in real-time (no restart)     |
++-------------------------------------------------------------+
 ```
 
 ---
