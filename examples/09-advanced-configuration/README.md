@@ -72,12 +72,19 @@ http:
         browserXssFilter: true
 ```
 
-### 3. Rate Limiting Container Labels
+### 3. Rate Limiting & Active Health Checks (`Container Labels`)
+Rate limiting shields endpoints against spikes/brute-force attacks (`429 Too Many Requests`), while active **Health Checks** and **Sticky Cookies** keep multi-replica backends resilient ([`healthcheck-app-docker-compose.yml`](./healthcheck-app-docker-compose.yml)):
 ```yaml
 labels:
+  # Rate Limiting
   - "traefik.http.middlewares.my-rate-limit.ratelimit.average=100"
   - "traefik.http.middlewares.my-rate-limit.ratelimit.burst=50"
   - "traefik.http.routers.my-app.middlewares=my-rate-limit"
+
+  # Sticky Sessions + Active Health Checks (on Services)
+  - "traefik.http.services.backend-app.loadbalancer.sticky.cookie=true"
+  - "traefik.http.services.backend-app.loadbalancer.healthcheck.path=/health"
+  - "traefik.http.services.backend-app.loadbalancer.healthcheck.interval=10s"
 ```
 
 ---

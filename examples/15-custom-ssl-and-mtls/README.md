@@ -70,6 +70,10 @@ labels:
   - "traefik.http.routers.admin-vault.tls.options=require-client-cert@file"
 ```
 
+> 💡 **Server TLS vs. Client mTLS:**
+> - `tls.certificates` (`server.crt` + `server.key`) proves **Traefik's identity** to the browser (with SANs like `DNS:*.example.com`).
+> - `tls.options` (`clientAuth.caFiles: [/certs/client-ca.crt]`) proves **the client's identity** to Traefik. With `RequireAndVerifyClientCert`, Traefik drops any client that lacks a cert signed by `client-ca.crt` *before* any HTTP request is even processed!
+
 ---
 
 ## 🚀 Demo Time: Step-by-Step Practical

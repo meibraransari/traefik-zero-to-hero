@@ -53,6 +53,9 @@ entryPoints:
       advertisedPort: 443
 ```
 
+> 💡 **Why Both `443/tcp` and `443/udp` Are Required:**
+> Browsers always make the first request over **TCP** (HTTP/1.1 or HTTP/2). Traefik responds with an `Alt-Svc: h3=":443"` header, and the browser immediately upgrades all subsequent requests to **QUIC over UDP port 443**. Make sure both `443/tcp` and `443/udp` are open in your firewall and Compose file!
+
 ### Step 2 — Enable Zstd, Brotli & Gzip Compression (Dynamic Config)
 Traefik v3 natively supports `zstd`, `br` (Brotli), and `gzip` in priority order:
 
@@ -81,10 +84,13 @@ docker compose -f traefik-docker-compose.yml up -d
 docker compose -f docker-compose.yml up -d
 ```
 
-**2. Test HTTP/3 (QUIC)**
-Open Chrome/Firefox Developer Tools (F12) -> Network tab. 
-Visit your HTTPS domain. Check the `Protocol` column. 
-**Output Expectation:** It should say `h3` (HTTP/3) instead of `h2` or `http/1.1`. You are now successfully serving traffic over UDP!
+**2. Test HTTP/3 (QUIC) & Compression**
+- **Test Compression locally with `curl`:**
+```bash
+curl -skI -H "Accept-Encoding: br, zstd, gzip" --resolve "http3.example.com:443:127.0.0.1" https://http3.example.com:443
+```
+*(Look for `Content-Encoding: br` or `zstd` for compressible responses larger than `minResponseBodyBytes`.)*
+- **Test HTTP/3 (`h3`) in Browser:** Open Chrome/Firefox Developer Tools (`F12` → Network tab) on your HTTPS domain and check the `Protocol` column—it will switch from `h2` to **`h3`**!
 
 **3. 🔍 Inspect in Traefik Dashboard**
 Open **`http://127.0.0.1:8080/dashboard/`**:

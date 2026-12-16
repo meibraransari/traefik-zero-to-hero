@@ -67,6 +67,10 @@ labels:
   - "traefik.http.routers.whoami.tls.certresolver=lets-encr"
 ```
 
+> 💡 **Rate Limits & Auto-Renewal:**
+> - **Staging First:** Let's Encrypt production allows only ~5 failed validations/hour per hostname. Uncomment `caServer: https://acme-staging-v02.api.letsencrypt.org/directory` in `traefik.yml` while testing!
+> - **Automatic Renewal:** Traefik stores issued certs inside `/acme.json` and automatically renews them ~30 days before expiry with zero downtime.
+
 ---
 
 ## 🚀 Demo Time: Step-by-Step Practical

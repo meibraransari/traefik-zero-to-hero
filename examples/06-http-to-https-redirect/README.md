@@ -63,10 +63,14 @@ entryPoints:
         entryPoint:
           to: websecure
           scheme: https
-          permanent: true
+          permanent: true   # 301 (cached by browsers); use false (302) while testing
   websecure:
     address: ":443"
 ```
+
+> 💡 **Why EntryPoint Redirection Beats Per-Container Labels:**
+> - You configure it **once** in `traefik.yml` instead of repeating redirect labels on every app.
+> - **ACME HTTP-01 Safe:** Traefik automatically gives `/.well-known/acme-challenge/` higher priority than this redirect, so Let's Encrypt HTTP-01 renewals continue working seamlessly!
 
 ## 🚀 Demo Time: Step-by-Step Practical
 

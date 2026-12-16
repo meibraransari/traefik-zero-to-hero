@@ -60,6 +60,9 @@ labels:
   - "traefik.http.middlewares.authelia-auth.forwardauth.trustForwardHeader=true"
   - "traefik.http.middlewares.authelia-auth.forwardauth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Name,Remote-Email"
 ```
+> 💡 **Key Details:**
+> - **v4.38+ Endpoint:** Authelia replaced `/api/verify?rd=...` with `/api/authz/forward-auth` (it reads `X-Forwarded-Proto`/`Host`/`Uri` automatically when `trustForwardHeader=true`).
+> - **`authResponseHeaders`:** Copies the authenticated user's `Remote-User`, `Remote-Groups`, and `Remote-Email` headers into the request sent to your backend app!
 
 ### Step 2 — Protect Any Container with One Label
 ```yaml
@@ -79,7 +82,9 @@ labels:
 ```bash
 cp -a .env.example .env
 chmod 600 acme.json
-# Update users_database.yml with a real Argon2id password hash and authelia-configuration.yml secrets/domain
+# Generate a real Argon2id password hash and paste it into users_database.yml:
+docker run --rm authelia/authelia:latest authelia crypto hash generate argon2 --password 'YourStrongPassword'
+# Also replace example.com in authelia-configuration.yml & users_database.yml with your real domain!
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 docker compose -f authelia-docker-compose.yml up -d

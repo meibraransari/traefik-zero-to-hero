@@ -82,12 +82,14 @@ docker compose -f traefik-docker-compose.yml up -d
 docker compose -f canary-docker-compose.yml up -d
 ```
 
-**2. Test Canary Traffic Splitting**
+**2. Test Canary Traffic Splitting (and Optional Mirroring)**
 Spam a curl request to your application endpoint:
 ```bash
 for i in {1..10}; do curl -s -H Host:app.example.com http://127.0.0.1 | grep Hostname; done
 ```
 **Output Expectation:** Because weights are 9 (`app-v1`) and 1 (`app-v2`), roughly 90% of responses come from `app-v1` and 10% from `app-v2`!
+
+*(To test **Traffic Mirroring**, uncomment `./dynamic-mirror.yml` in `traefik-docker-compose.yml`, restart Traefik, run `docker logs -f app-v2`, and curl `Host: mirror.example.com`—users always receive `app-v1`'s response while ~10% of requests silently appear in `app-v2`'s logs!)*
 
 > 💡 **New in Traefik v3.8:** Need to duplicate both requests *and* responses to an audit/analytics service? Check out the new `tap` middleware in [Chapter 19](../19-v38-multilayer-routing-tap-and-wasm/README.md)!
 
