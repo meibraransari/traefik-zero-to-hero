@@ -6,6 +6,26 @@ $repoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $repoRoot
 
 Write-Host "1. Checking Docker & Docker Compose..."
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+  Write-Host "ERROR: 'docker' command was not found in PATH." -ForegroundColor Red
+  Write-Host "Please install Docker Desktop (or Rancher Desktop): https://docs.docker.com/get-docker/" -ForegroundColor Yellow
+  exit 1
+}
+
+cmd /c "docker compose version >nul 2>&1"
+if ($LASTEXITCODE -ne 0) {
+  Write-Host "ERROR: 'docker compose' (Compose v2 plugin) was not found." -ForegroundColor Red
+  Write-Host "Please update Docker Desktop or install the Docker Compose plugin." -ForegroundColor Yellow
+  exit 1
+}
+
+cmd /c "docker info >nul 2>&1"
+if ($LASTEXITCODE -ne 0) {
+  Write-Host "ERROR: Docker is installed, but the Docker daemon is not running." -ForegroundColor Red
+  Write-Host "Please start Docker Desktop / Rancher Desktop and re-run this script." -ForegroundColor Yellow
+  exit 1
+}
+
 docker --version
 docker compose version
 

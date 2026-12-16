@@ -8,6 +8,24 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
 echo "1. Checking Docker & Docker Compose..."
+if ! command -v docker >/dev/null 2>&1; then
+  echo "ERROR: 'docker' command was not found in PATH." >&2
+  echo "Please install Docker Engine or Docker Desktop first: https://docs.docker.com/get-docker/" >&2
+  exit 1
+fi
+
+if ! docker compose version >/dev/null 2>&1; then
+  echo "ERROR: 'docker compose' (Compose v2 plugin) was not found." >&2
+  echo "Please install the Docker Compose plugin (e.g. 'sudo apt install docker-compose-plugin') or update Docker Desktop." >&2
+  exit 1
+fi
+
+if ! docker info >/dev/null 2>&1; then
+  echo "ERROR: Docker is installed, but the Docker daemon is not running." >&2
+  echo "Please start Docker (e.g. 'sudo systemctl start docker' or launch Docker Desktop) and re-run this script." >&2
+  exit 1
+fi
+
 docker --version
 docker compose version
 
