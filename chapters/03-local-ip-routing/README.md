@@ -69,6 +69,7 @@ http:
 ```
 
 ### 3. Docker Provider vs. File Provider (When to Use Which?)
+
 | Feature | Docker Provider (`@docker`) | File Provider (`@file`) |
 |---|---|---|
 | **Where rules live** | Container `labels:` | `dynamic_conf/*.yml` files |

@@ -17,6 +17,7 @@
 Follow the curriculum in order—from **Concepts & Easy Local Labs** → **SSL & Production** → **Security & Observability** → **Advanced Traffic Engineering** → **Kubernetes**. Every lab chapter has the **Traefik Dashboard** enabled so you can visually verify how Traefik routes every deployment!
 
 ### 🟢 Stage 1: Foundation & Core Concepts (Explanation → Easy)
+
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
 | **00** | 💡 **What is Traefik & How to Use It** | Architecture, **all Traefik v3.8 components** (HTTP/TCP/UDP, Providers, 4 Service types, TLS, ServersTransport, Operations, Observability, Plugins), Static vs Dynamic, **Labels decoder** | [📖 Read Chapter 00](./chapters/00-what-is-traefik/README.md) |
@@ -26,6 +27,7 @@ Follow the curriculum in order—from **Concepts & Easy Local Labs** → **SSL &
 | **04** | 🔑 **Middlewares: BasicAuth, StripPrefix & WebSockets** | Password hashing (`htpasswd`), `PathPrefix` + `StripPrefix` API gateway & WebSockets | [📖 Read Chapter 04](./chapters/04-middlewares-basicauth/README.md) |
 
 ### 🔵 Stage 2: SSL/TLS & Production Essentials (Easy → Intermediate)
+
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
 | **05** | 🔒 **Let's Encrypt — HTTP Challenge** | Automated SSL via ACME HTTP-01 on port 80, switching to `websecure` | [📖 Read Chapter 05](./chapters/05-letsencrypt-http-challenge/README.md) |
@@ -34,6 +36,7 @@ Follow the curriculum in order—from **Concepts & Easy Local Labs** → **SSL &
 | **08** | 🏰 **Production-Ready Stack & Secure Dashboard** | Securing `api@internal` with HTTPS + BasicAuth (`insecure: false`), unified apps stack | [📖 Read Chapter 08](./chapters/08-production-ready-stack/README.md) |
 
 ### 🟡 Stage 3: Hardening, Diagnostics & Reference (Intermediate)
+
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
 | **09** | ⚙️ **Advanced Configuration & Security** | TLS 1.2/1.3 ciphers, HSTS/XSS security headers, rate limiting, active health checks | [📖 Read Chapter 09](./chapters/09-advanced-configuration/README.md) |
@@ -41,6 +44,7 @@ Follow the curriculum in order—from **Concepts & Easy Local Labs** → **SSL &
 | **11** | ⚡ **Quick Reference & Master Cheat Sheet** | Traefik v3 label cheat sheet, rule syntax, production templates, middleware library | [📖 Read Chapter 11](./chapters/11-quick-reference-and-cheat-sheet/README.md) |
 
 ### 🟠 Stage 4: Non-HTTP, Observability & Enterprise Security (Intermediate → Hard)
+
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
 | **12** | 🔌 **TCP & UDP Routing (Non-HTTP)** | Routing databases (Postgres/Redis), game servers, SNI & TLS passthrough | [📖 Read Chapter 12](./chapters/12-tcp-udp-routing/README.md) |
@@ -50,6 +54,7 @@ Follow the curriculum in order—from **Concepts & Easy Local Labs** → **SSL &
 | **16** | 🛑 **Plugins & WAF Security (CrowdSec)** | Traefik plugin ecosystem, CrowdSec bouncer (`v1.8.4`) & real-time IP banning | [📖 Read Chapter 16](./chapters/16-plugins-and-crowdsec/README.md) |
 
 ### 🔴 Stage 5: Modern Protocols, Traffic Engineering & Zero-Trust (Hard)
+
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
 | **17** | ⚡ **HTTP/3 (QUIC) & Zstd/Brotli** | Traefik v3 native HTTP/3 QUIC over UDP and Zstd/Brotli/Gzip compression | [📖 Read Chapter 17](./chapters/17-http3-quic-and-brotli/README.md) |
@@ -59,12 +64,14 @@ Follow the curriculum in order—from **Concepts & Easy Local Labs** → **SSL &
 | **21** | 🦖 **Tailscale Zero-Trust Integration** | Traefik v3 Tailscale certificates for secure, private VPN mesh routing | [📖 Read Chapter 21](./chapters/21-tailscale-integration/README.md) |
 
 ### ☸️ Stage 6: Kubernetes & Cloud-Native (Cluster Scale)
+
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
 | **22** | ☸️ **Kubernetes (K3s) & CRDs** | Translating Docker labels to Kubernetes `IngressRoute`, `Middleware` (`traefik.io/v1alpha1`) & `Secret` | [📖 Read Chapter 22](./chapters/22-kubernetes-ingressroute/README.md) |
 | **23** | 🧭 **K8s Gateway API & NGINX Migration** | Kubernetes Gateway API (`v1.7`) and zero-rewrite `kubernetesIngressNGINX` provider | [📖 Read Chapter 23](./chapters/23-kubernetes-gateway-api-and-nginx-migration/README.md) |
 
 ### 🧩 Stage 7: Extra Web Middlewares, CLI & Top GitHub Ecosystem Patterns
+
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
 | **24** | 🌐 **CORS, ErrorPages, InFlightReq & CLI Flags** | SPA CORS headers, `redirectRegex`, custom error pages, `inFlightReq`, CLI flags, Swarm & `/plugins-local` | [📖 Read Chapter 24](./chapters/24-cors-errorpages-and-cli-patterns/README.md) |

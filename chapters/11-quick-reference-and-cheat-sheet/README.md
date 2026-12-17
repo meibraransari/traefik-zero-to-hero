@@ -36,12 +36,12 @@ traefik . http . routers . my-app . rule = Host(`app.com`)
 
 | Match Type | Label Syntax | Example |
 |------------|--------------|---------|
-| **Domain** | `Host(\`app.com\`)` | Match exact domain |
-| **Subdomains** | `HostRegexp(\`^[a-z]+\\.app\\.com$\`)` | Match regex domains (Go regex) |
-| **Path** | `Path(\`/api\`)` | Exact path match `/api` |
-| **Path Prefix** | `PathPrefix(\`/api\`)` | Matches `/api`, `/api/v1`, etc. |
-| **Headers** | `Header(\`X-API-Key\`, \`123\`)` | Matches specific request headers |
-| **Multiple Rules** | `Host(\`app.com\`) && PathPrefix(\`/api\`)` | AND logic combination |
+| **Domain** | ``Host(`app.com`)`` | Match exact domain |
+| **Subdomains** | ``HostRegexp(`^[a-z]+\.app\.com$`)`` | Match regex domains (Go regex) |
+| **Path** | ``Path(`/api`)`` | Exact path match `/api` |
+| **Path Prefix** | ``PathPrefix(`/api`)`` | Matches `/api`, `/api/v1`, etc. |
+| **Headers** | ``Header(`X-API-Key`, `123`)`` | Matches specific request headers |
+| **Multiple Rules** | ``Host(`app.com`) && PathPrefix(`/api`)`` | AND logic combination |
 
 ---
 

@@ -33,6 +33,7 @@ Traefik ships with dozens of built-in middlewares (`BasicAuth`, `RateLimit`, `St
    - Custom service-discovery engines when your apps don't live in Docker, Swarm, File YAML, or Kubernetes.
 
 ### B. By Execution Runtime (`runtime:` / `runtimeVersion:`)
+
 | Runtime | Languages | How It Runs | Best For |
 |---|---|---|---|
 | **Yaegi v1** *(default)* | Go | Interprets pure Go source files directly at startup | Legacy community plugins |
@@ -40,6 +41,7 @@ Traefik ships with dozens of built-in middlewares (`BasicAuth`, `RateLimit`, `St
 | **WebAssembly (`wasm`)** | Rust, Go, C++, AssemblyScript | Runs compiled `.wasm` binary via `http-wasm` (`runtime: wasm` in `.traefik.yml`) | Non-Go teams, heavy crypto/WAF/parsing |
 
 ### C. By Installation Source (`plugins` vs. `localPlugins`)
+
 | Mode | Static YAML Key | Needs Internet at Boot? | Disk Folder | Use Case |
 |---|---|---|---|---|
 | **Catalog / Remote** | `experimental.plugins` | **Yes** *(unless cached in `/plugins-storage`)* | Managed automatically by Traefik | Production CrowdSec, GeoBlock, Fail2ban, OIDC |

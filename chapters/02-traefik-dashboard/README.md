@@ -41,6 +41,7 @@ Before diving into advanced routing, SSL, and security, you need **X-ray vision*
 ```
 
 ### Dev Lab Mode vs. Production Mode
+
 | Mode | `traefik.yml` Settings | Access URL | When to Use |
 |---|---|---|---|
 | **Dev Lab Mode** *(used in Chapters 01–07, 09–21)* | `api.dashboard: true`<br>`api.insecure: true` | `http://127.0.0.1:8080/dashboard/` | Local learning & debugging — **no auth or TLS** |

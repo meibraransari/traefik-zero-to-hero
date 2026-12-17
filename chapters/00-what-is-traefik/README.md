@@ -235,6 +235,7 @@ traefik . http . routers . my-app . rule = Host(`app.example.com`)
 ---
 
 ### 2. Core & Network Labels
+
 | Label | What It Does |
 |---|---|
 | `traefik.enable=true` | Turns Traefik routing **ON** for this container (required because we set `exposedByDefault: false` for safety). |
@@ -243,6 +244,7 @@ traefik . http . routers . my-app . rule = Host(`app.example.com`)
 ---
 
 ### 3. Router Labels (`traefik.http.routers.<name>.*`)
+
 | Label | Example | Explanation |
 |---|---|---|
 | `.entrypoints` | `web` or `websecure` | Which EntryPoint port (`:80` HTTP or `:443` HTTPS) accepts traffic for this router. |
@@ -252,6 +254,7 @@ traefik . http . routers . my-app . rule = Host(`app.example.com`)
 | `.service` | `api@internal` | Explicitly binds the router to a specific service (needed for internal services like the Dashboard or custom service names). |
 
 #### All Traefik v3 Router Rule Matchers
+
 | Matcher | Example | Matches |
 |---|---|---|
 | **`Host`** | ``Host(`app.example.com`)`` | Exact domain (also supports wildcards like ``Host(`*.example.com`)``). |
@@ -268,6 +271,7 @@ traefik . http . routers . my-app . rule = Host(`app.example.com`)
 ---
 
 ### 4. TLS / SSL Labels (`traefik.http.routers.<name>.tls.*`)
+
 | Label | Example | Explanation |
 |---|---|---|
 | `.tls` | `true` | Enables HTTPS termination on this router (automatically enabled when `certresolver` is set). |
@@ -279,6 +283,7 @@ traefik . http . routers . my-app . rule = Host(`app.example.com`)
 ---
 
 ### 5. Service Labels (`traefik.http.services.<name>.*`)
+
 | Label | Example | Explanation |
 |---|---|---|
 | `.loadbalancer.server.port` | `9000` | **Container's internal port** (mandatory if the container listens on a port other than `80`, or exposes multiple ports). |
@@ -289,6 +294,7 @@ traefik . http . routers . my-app . rule = Host(`app.example.com`)
 ---
 
 ### 6. Common Middleware Labels (`traefik.http.middlewares.<name>.*`)
+
 | Middleware Type | Example Label | What It Does |
 |---|---|---|
 | **BasicAuth** | `.basicauth.usersfile=/users_credentials` | Prompts for username/password before forwarding (Chapter 04). |
@@ -330,9 +336,10 @@ You can run Chapters **01–04, 06, 09–13, 15–20** on your laptop without ow
 2. **In a Browser:** Either map `127.0.0.1 whoami.example.com` in `/etc/hosts` (Linux/macOS) or `C:\Windows\System32\drivers\etc\hosts` (Windows), **or** set `MY_DOMAIN=localhost` in `.env` (`*.localhost` resolves to `127.0.0.1` automatically in modern browsers!).
 
 ### First-Aid Status Code Decoder (If Something Fails)
+
 | Status Code | What It Means | Quick Fix |
 |---|---|---|
-| **`404 Not Found`** | Traefik is running, but **no Router matched** | Check `traefik.enable=true`, `Host(\`...\`)` spelling, and `entrypoints=web` |
+| **`404 Not Found`** | Traefik is running, but **no Router matched** | Check `traefik.enable=true`, ``Host(`...`)`` spelling, and `entrypoints=web` |
 | **`502 Bad Gateway`** | Router matched, but **Traefik can't reach the app** | Check `loadbalancer.server.port` or `docker logs <app>` |
 | **`504 Gateway Timeout`** | Traefik & app are on **different Docker networks** | Ensure both use `traefik_net` (or set `traefik.docker.network=traefik_net`) |
 | **`401` / `403` / `429`** | A **Middleware** blocked the request | BasicAuth (`401`), IPAllowList/CrowdSec (`403`), RateLimit (`429`) |

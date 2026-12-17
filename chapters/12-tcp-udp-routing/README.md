@@ -43,10 +43,10 @@ Traefik is not limited to standard HTTP/HTTPS traffic. It functions as a high-pe
 
 | Protocol | Router Type | Rule Syntax | TLS Handling Options |
 |----------|-------------|-------------|----------------------|
-| **HTTP / HTTPS** | `http.routers` | `Host(\`app.com\`)` | Terminated at Traefik or forwarded |
-| **TCP with SNI** | `tcp.routers` | `HostSNI(\`db.example.com\`)` | Terminated at Traefik (TLS certificates) |
-| **TCP Passthrough** | `tcp.routers` | `HostSNI(\`secure.example.com\`)` | `passthrough: true` (Encrypted to backend) |
-| **Raw TCP** | `tcp.routers` | `HostSNI(\`*\`)` | Plain unencrypted stream forwarding |
+| **HTTP / HTTPS** | `http.routers` | ``Host(`app.com`)`` | Terminated at Traefik or forwarded |
+| **TCP with SNI** | `tcp.routers` | ``HostSNI(`db.example.com`)`` | Terminated at Traefik (TLS certificates) |
+| **TCP Passthrough** | `tcp.routers` | ``HostSNI(`secure.example.com`)`` | `passthrough: true` (Encrypted to backend) |
+| **Raw TCP** | `tcp.routers` | ``HostSNI(`*`)`` | Plain unencrypted stream forwarding |
 | **UDP Streams** | `udp.routers` | (None — direct port mapping) | Raw UDP datagram routing |
 
 ---

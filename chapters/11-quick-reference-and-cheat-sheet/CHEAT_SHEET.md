@@ -60,18 +60,18 @@ A complete, offline reference for Docker labels, routing rules, static configs, 
 
 | Matcher | Syntax | Example |
 |---------|--------|---------|
-| **Host** | `Host(\`domain.com\`)` | `Host(\`api.example.com\`) || Host(\`api2.example.com\`)` |
-| **HostRegexp** | `HostRegexp(\`^[a-z]+\\.example\\.com$\`)` | Match dynamic subdomains (Go regex) |
-| **Path** | `Path(\`/login\`)` | Exact path `/login` |
-| **PathPrefix** | `PathPrefix(\`/api/v1\`)` | `/api/v1` and anything under it |
-| **Method** | `Method(\`GET\`, \`POST\`)` | HTTP verbs |
-| **Header** | `Header(\`X-Token\`, \`secret\`)` | Exact header matching |
-| **HeaderRegexp** | `HeaderRegexp(\`User-Agent\`, \`.*Mobile.*\`)` | Header regex |
-| **Query** | `Query(\`page\`, \`1\`)` | Query parameter matching |
-| **ClientIP** | `ClientIP(\`192.168.1.0/24\`)` | Match client source IP |
-| **Logical AND** | `&&` | `Host(\`app.com\`) && PathPrefix(\`/admin\`)` |
-| **Logical OR** | `||` | `Host(\`a.com\`) || Host(\`b.com\`)` |
-| **Logical NOT** | `!` | `!PathPrefix(\`/internal\`)` |
+| **Host** | ``Host(`domain.com`)`` | ``Host(`api.example.com`) \|\| Host(`api2.example.com`)`` |
+| **HostRegexp** | ``HostRegexp(`^[a-z]+\.example\.com$`)`` | Match dynamic subdomains (Go regex) |
+| **Path** | ``Path(`/login`)`` | Exact path `/login` |
+| **PathPrefix** | ``PathPrefix(`/api/v1`)`` | `/api/v1` and anything under it |
+| **Method** | ``Method(`GET`, `POST`)`` | HTTP verbs |
+| **Header** | ``Header(`X-Token`, `secret`)`` | Exact header matching |
+| **HeaderRegexp** | ``HeaderRegexp(`User-Agent`, `.*Mobile.*`)`` | Header regex |
+| **Query** | ``Query(`page`, `1`)`` | Query parameter matching |
+| **ClientIP** | ``ClientIP(`192.168.1.0/24`)`` | Match client source IP |
+| **Logical AND** | `&&` | ``Host(`app.com`) && PathPrefix(`/admin`)`` |
+| **Logical OR** | `\|\|` | ``Host(`a.com`) \|\| Host(`b.com`)`` |
+| **Logical NOT** | `!` | ``!PathPrefix(`/internal`)`` |
 
 ---
 

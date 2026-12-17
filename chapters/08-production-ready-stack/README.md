@@ -84,7 +84,7 @@ htpasswd -Bbn admin 'YourStrongPassword' > users_credentials
 > ⚠️ **Important URL & Path Notes:**
 > - With a dedicated subdomain (`Host(\`traefik.$MY_DOMAIN\`)`), visiting `https://traefik.yourdomain.com` automatically redirects `/` to `/dashboard/` and serves `/api/*`.
 > - If you want to host the dashboard under a **subpath** (e.g., `https://example.com/traefik`), use Traefik's `api.basePath: "/traefik"` (requires `insecure: false`) and match `Host(\`example.com\`) && PathPrefix(\`/traefik\`)`.
-> - If you route by path without `basePath` (`PathPrefix(\`/api\`) || PathPrefix(\`/dashboard\`)`), you **must** include the trailing slash (`/dashboard/`), as `/dashboard` without `/` returns `404`.
+> - If you route by path without `basePath` (``PathPrefix(`/api`) || PathPrefix(`/dashboard`)``), you **must** include the trailing slash (`/dashboard/`), as `/dashboard` without `/` returns `404`.
 
 ### 4. Hardening Beyond BasicAuth (Recommended Options)
 - **Add IP AllowList:** Chain `ipAllowList` before `basicAuth` (`middlewares=dashboard-ip,dashboard-auth`) so only your VPN/LAN IPs can reach the login prompt.

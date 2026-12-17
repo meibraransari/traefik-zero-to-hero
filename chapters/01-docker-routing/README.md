@@ -150,12 +150,13 @@ Open **`http://127.0.0.1:8080/dashboard/`**:
 *(We will explore every Dashboard screen in depth in Chapter 02.)*
 
 **4. Common Beginner Mistakes to Watch For**
+
 | Symptom | Cause | Fix |
 |---|---|---|
 | `404 page not found` | Missing `traefik.enable=true`, typo in `Host(...)`, or wrong `entrypoints` | Check Router status in Dashboard & label spelling |
 | `502 Bad Gateway` | App listens on a non-80 port (like `9000` or `3000`) without `server.port` label | Add `traefik.http.services.<name>.loadbalancer.server.port=<PORT>` |
 | `504 Gateway Timeout` | App is not on `traefik_net` or is on multiple networks | Attach `traefik_net` and set `traefik.docker.network=traefik_net` |
-| Router turns **Red** in Dashboard | Used single quotes `Host('...')` instead of backticks ``Host(`...`)`` | Always use backticks `` ` `` inside `.rule=` |
+| Router turns **Red** in Dashboard | Used single quotes `Host('...')` instead of backticks ``Host(`...`)`` | Always use backticks (<code>&#96;</code>) inside `.rule=` |
 
 **5. Teardown**
 ```bash
