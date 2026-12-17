@@ -40,7 +40,7 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host "3. Creating missing .env files from .env.example..."
 $createdEnv = 0
-Get-ChildItem -Path (Join-Path $repoRoot "examples") -Recurse -Filter ".env.example" | ForEach-Object {
+Get-ChildItem -Path (Join-Path $repoRoot "chapters") -Recurse -Filter ".env.example" | ForEach-Object {
   $envPath = Join-Path $_.DirectoryName ".env"
   if (-not (Test-Path $envPath)) {
     Copy-Item $_.FullName $envPath
@@ -51,4 +51,4 @@ Get-ChildItem -Path (Join-Path $repoRoot "examples") -Recurse -Filter ".env.exam
 Write-Host "   Total .env files created: $createdEnv"
 
 Write-Host ""
-Write-Host "Lab environment ready! Start with Chapter 00 -> examples/00-what-is-traefik/README.md"
+Write-Host "Lab environment ready! Start with Chapter 00 -> chapters/00-what-is-traefik/README.md"

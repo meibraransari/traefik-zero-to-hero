@@ -72,4 +72,4 @@ flowchart LR
 
 ---
 
-[🏠 Back to Master Index](./README.md) | [💡 Chapter 00 — What is Traefik & How to Use It](./examples/00-what-is-traefik/README.md) | [🏋️ Practice Challenges](./CHALLENGES.md)
+[🏠 Back to Master Index](./README.md) | [💡 Chapter 00 — What is Traefik & How to Use It](./chapters/00-what-is-traefik/README.md) | [🏋️ Practice Challenges](./CHALLENGES.md)

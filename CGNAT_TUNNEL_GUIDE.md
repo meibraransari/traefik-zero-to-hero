@@ -1,6 +1,6 @@
 # 🌐 Behind Hostel Wi-Fi or CGNAT? Expose Traefik Without Opening Ports
 
-Many college students and homelab learners sit behind **Campus Firewalls** or **Carrier-Grade NAT (CGNAT)** where you **cannot open ports `80` and `443`** on your router—meaning [Chapter 05 (HTTP-01 Let's Encrypt)](./examples/05-letsencrypt-http-challenge/README.md) cannot reach your machine from the public internet.
+Many college students and homelab learners sit behind **Campus Firewalls** or **Carrier-Grade NAT (CGNAT)** where you **cannot open ports `80` and `443`** on your router—meaning [Chapter 05 (HTTP-01 Let's Encrypt)](./chapters/05-letsencrypt-http-challenge/README.md) cannot reach your machine from the public internet.
 
 Here are **two free/low-cost ways** to expose your local Traefik proxy publicly over HTTPS **with zero inbound firewall ports opened**.
 
@@ -15,9 +15,9 @@ Here are **two free/low-cost ways** to expose your local Traefik proxy publicly 
 
 | Method | Best For | Cost | Self-Hosted? | Covered Elsewhere |
 |---|---|---|---|---|
-| **1. Cloudflare Tunnel (`cloudflared`)** | Free instant public HTTPS domains from hostel Wi-Fi or CGNAT | **$0 / Free** (domain required) | Managed edge | Paired with [Ch 25 Real-IP](./examples/25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md) |
+| **1. Cloudflare Tunnel (`cloudflared`)** | Free instant public HTTPS domains from hostel Wi-Fi or CGNAT | **$0 / Free** (domain required) | Managed edge | Paired with [Ch 25 Real-IP](./chapters/25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md) |
 | **2. Pangolin (`fosrl/pangolin`)** | Full 100% open-source WireGuard + Traefik self-hosted tunnel | Cheap VPS (~\$4/mo) | **Yes (100% OSS)** | Built directly on Traefik! |
-| **3. Tailscale Mesh VPN** | Private access only for your phone/laptop (`*.ts.net` HTTPS) | **$0 / Free** (personal) | Mesh VPN | [Chapter 21](./examples/21-tailscale-integration/README.md) |
+| **3. Tailscale Mesh VPN** | Private access only for your phone/laptop (`*.ts.net` HTTPS) | **$0 / Free** (personal) | Mesh VPN | [Chapter 21](./chapters/21-tailscale-integration/README.md) |
 
 ---
 
@@ -46,7 +46,7 @@ networks:
 ```
 
 ### Important Tip for Real Visitor IPs
-Because traffic arrives inside `traefik_net` from `cloudflared`, add `forwardedHeaders.trustedIPs` for `172.16.0.0/12` in `traefik.yml` (just like [Chapter 25](./examples/25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md)) so `rateLimit`, `ipAllowList`, and logs record the real visitor IP (`CF-Connecting-IP` / `X-Forwarded-For`) instead of the `cloudflared` container IP!
+Because traffic arrives inside `traefik_net` from `cloudflared`, add `forwardedHeaders.trustedIPs` for `172.16.0.0/12` in `traefik.yml` (just like [Chapter 25](./chapters/25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md)) so `rateLimit`, `ipAllowList`, and logs record the real visitor IP (`CF-Connecting-IP` / `X-Forwarded-For`) instead of the `cloudflared` container IP!
 
 ---
 
@@ -59,4 +59,4 @@ Don't want to depend on Cloudflare's proxy? **`fosrl/pangolin`** is one of the f
 
 ---
 
-[🏠 Back to Master Index](./README.md) | [📖 Beginner's Glossary](./GLOSSARY.md) | [🌍 Chapter 25 — Ecosystem Power-Ups](./examples/25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md)
+[🏠 Back to Master Index](./README.md) | [📖 Beginner's Glossary](./GLOSSARY.md) | [🌍 Chapter 25 — Ecosystem Power-Ups](./chapters/25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md)

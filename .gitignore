@@ -4,7 +4,7 @@
 !.env.example
 
 # Generated TLS certificates (Chapter 15)
-examples/15-custom-ssl-and-mtls/certs/
+chapters/15-custom-ssl-and-mtls/certs/
 
 # Logs, Python cache & OS files
 *.log

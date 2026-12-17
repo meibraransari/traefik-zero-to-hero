@@ -274,4 +274,4 @@ http:
 
 ---
 
-[🏠 Back to Master Index](./README.md) | [📖 Beginner's Glossary](./GLOSSARY.md) | [⚡ Master Cheat Sheet](./examples/11-quick-reference-and-cheat-sheet/CHEAT_SHEET.md)
+[🏠 Back to Master Index](./README.md) | [📖 Beginner's Glossary](./GLOSSARY.md) | [⚡ Master Cheat Sheet](./chapters/11-quick-reference-and-cheat-sheet/CHEAT_SHEET.md)

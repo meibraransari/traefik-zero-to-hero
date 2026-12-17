@@ -23,7 +23,7 @@ jobs:
           import os, re, glob
 
           repo = os.getcwd()
-          ex_dir = os.path.join(repo, 'examples')
+          ex_dir = os.path.join(repo, 'chapters')
 
           md_files = [os.path.join(repo, 'README.md')] + sorted(glob.glob(os.path.join(ex_dir, '**', '*.md'), recursive=True))
           link_errors = []
@@ -47,14 +47,14 @@ jobs:
 
           print(f'Verified {len(md_files)} markdown files and all chapter diagrams.')
           EOF
-          python3 -m py_compile examples/10-troubleshooting-and-diagnostics/diag-inspect-acme.py
+          python3 -m py_compile chapters/10-troubleshooting-and-diagnostics/diag-inspect-acme.py
 
       - name: Validate all Docker Compose configurations
         run: |
           python3 - <<'EOF'
           import os, glob, shutil, subprocess, sys
 
-          ex_dir = os.path.join(os.getcwd(), 'examples')
+          ex_dir = os.path.join(os.getcwd(), 'chapters')
           compose_files = sorted(glob.glob(os.path.join(ex_dir, '**', '*docker-compose*.yml'), recursive=True))
           for cf in compose_files:
               ch_dir = os.path.dirname(cf)
@@ -91,7 +91,7 @@ jobs:
 
       - name: Smoke test Chapter 01 (Docker Routing & Dashboard API)
         run: |
-          cd examples/01-docker-routing
+          cd chapters/01-docker-routing
           docker compose -f traefik-docker-compose.yml up -d
           docker compose -f whoami-docker-compose.yml up -d
           for i in $(seq 1 15); do
@@ -104,13 +104,13 @@ jobs:
           curl -sSf http://127.0.0.1:8080/api/http/routers | grep -q "whoami@docker"
           cd ../..
           ./scripts/verify-lab.sh whoami.example.com
-          cd examples/01-docker-routing
+          cd chapters/01-docker-routing
           docker compose -f whoami-docker-compose.yml down
           docker compose -f traefik-docker-compose.yml down
 
       - name: Smoke test Chapter 25 (Trusted Real-IP ForwardedHeaders)
         run: |
-          cd examples/25-ecosystem-realip-certs-dumper-oidc-sablier-kop
+          cd chapters/25-ecosystem-realip-certs-dumper-oidc-sablier-kop
           docker compose -f traefik-docker-compose.yml up -d
           docker compose -f apps-docker-compose.yml up -d
           for i in $(seq 1 15); do

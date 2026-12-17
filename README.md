@@ -19,56 +19,56 @@ Follow the curriculum in order—from **Concepts & Easy Local Labs** → **SSL &
 ### 🟢 Stage 1: Foundation & Core Concepts (Explanation → Easy)
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
-| **00** | 💡 **What is Traefik & How to Use It** | Architecture, **all Traefik v3.8 components** (HTTP/TCP/UDP, Providers, 4 Service types, TLS, ServersTransport, Operations, Observability, Plugins), Static vs Dynamic, **Labels decoder** | [📖 Read Chapter 00](./examples/00-what-is-traefik/README.md) |
-| **01** | 🐳 **Routing to Docker Containers** | Socket auto-discovery, `exposedByDefault: false`, `traefik_net` & container labels | [📖 Read Chapter 01](./examples/01-docker-routing/README.md) |
-| **02** | 📊 **Traefik Dashboard & Live Inspection** | `api@internal` workflow, every UI tab (Routers, Services, Middlewares, Certificates), REST API | [📖 Read Chapter 02](./examples/02-traefik-dashboard/README.md) |
-| **03** | 🖥️ **Routing to Local IP Addresses** | Hot-reloading File Provider (`dynamic_conf`), `loadBalancer` for LAN/NAS/VMs & host apps | [📖 Read Chapter 03](./examples/03-local-ip-routing/README.md) |
-| **04** | 🔑 **Middlewares: BasicAuth, StripPrefix & WebSockets** | Password hashing (`htpasswd`), `PathPrefix` + `StripPrefix` API gateway & WebSockets | [📖 Read Chapter 04](./examples/04-middlewares-basicauth/README.md) |
+| **00** | 💡 **What is Traefik & How to Use It** | Architecture, **all Traefik v3.8 components** (HTTP/TCP/UDP, Providers, 4 Service types, TLS, ServersTransport, Operations, Observability, Plugins), Static vs Dynamic, **Labels decoder** | [📖 Read Chapter 00](./chapters/00-what-is-traefik/README.md) |
+| **01** | 🐳 **Routing to Docker Containers** | Socket auto-discovery, `exposedByDefault: false`, `traefik_net` & container labels | [📖 Read Chapter 01](./chapters/01-docker-routing/README.md) |
+| **02** | 📊 **Traefik Dashboard & Live Inspection** | `api@internal` workflow, every UI tab (Routers, Services, Middlewares, Certificates), REST API | [📖 Read Chapter 02](./chapters/02-traefik-dashboard/README.md) |
+| **03** | 🖥️ **Routing to Local IP Addresses** | Hot-reloading File Provider (`dynamic_conf`), `loadBalancer` for LAN/NAS/VMs & host apps | [📖 Read Chapter 03](./chapters/03-local-ip-routing/README.md) |
+| **04** | 🔑 **Middlewares: BasicAuth, StripPrefix & WebSockets** | Password hashing (`htpasswd`), `PathPrefix` + `StripPrefix` API gateway & WebSockets | [📖 Read Chapter 04](./chapters/04-middlewares-basicauth/README.md) |
 
 ### 🔵 Stage 2: SSL/TLS & Production Essentials (Easy → Intermediate)
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
-| **05** | 🔒 **Let's Encrypt — HTTP Challenge** | Automated SSL via ACME HTTP-01 on port 80, switching to `websecure` | [📖 Read Chapter 05](./examples/05-letsencrypt-http-challenge/README.md) |
-| **06** | 🔀 **Redirect HTTP to HTTPS** | Global port 80 to 443 redirection via `entryPoints.web.http.redirections` | [📖 Read Chapter 06](./examples/06-http-to-https-redirect/README.md) |
-| **07** | 🌐 **Let's Encrypt — DNS Challenge** | Wildcard SSL (`*.domain.com`) via Cloudflare API without exposing port 80 | [📖 Read Chapter 07](./examples/07-letsencrypt-dns-challenge-cloudflare/README.md) |
-| **08** | 🏰 **Production-Ready Stack & Secure Dashboard** | Securing `api@internal` with HTTPS + BasicAuth (`insecure: false`), unified apps stack | [📖 Read Chapter 08](./examples/08-production-ready-stack/README.md) |
+| **05** | 🔒 **Let's Encrypt — HTTP Challenge** | Automated SSL via ACME HTTP-01 on port 80, switching to `websecure` | [📖 Read Chapter 05](./chapters/05-letsencrypt-http-challenge/README.md) |
+| **06** | 🔀 **Redirect HTTP to HTTPS** | Global port 80 to 443 redirection via `entryPoints.web.http.redirections` | [📖 Read Chapter 06](./chapters/06-http-to-https-redirect/README.md) |
+| **07** | 🌐 **Let's Encrypt — DNS Challenge** | Wildcard SSL (`*.domain.com`) via Cloudflare API without exposing port 80 | [📖 Read Chapter 07](./chapters/07-letsencrypt-dns-challenge-cloudflare/README.md) |
+| **08** | 🏰 **Production-Ready Stack & Secure Dashboard** | Securing `api@internal` with HTTPS + BasicAuth (`insecure: false`), unified apps stack | [📖 Read Chapter 08](./chapters/08-production-ready-stack/README.md) |
 
 ### 🟡 Stage 3: Hardening, Diagnostics & Reference (Intermediate)
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
-| **09** | ⚙️ **Advanced Configuration & Security** | TLS 1.2/1.3 ciphers, HSTS/XSS security headers, rate limiting, active health checks | [📖 Read Chapter 09](./examples/09-advanced-configuration/README.md) |
-| **10** | 🩺 **Troubleshooting & Diagnostics** | Debug logging, Dashboard error inspection, `acme.json` inspector, route testing tools | [📖 Read Chapter 10](./examples/10-troubleshooting-and-diagnostics/README.md) |
-| **11** | ⚡ **Quick Reference & Master Cheat Sheet** | Traefik v3 label cheat sheet, rule syntax, production templates, middleware library | [📖 Read Chapter 11](./examples/11-quick-reference-and-cheat-sheet/README.md) |
+| **09** | ⚙️ **Advanced Configuration & Security** | TLS 1.2/1.3 ciphers, HSTS/XSS security headers, rate limiting, active health checks | [📖 Read Chapter 09](./chapters/09-advanced-configuration/README.md) |
+| **10** | 🩺 **Troubleshooting & Diagnostics** | Debug logging, Dashboard error inspection, `acme.json` inspector, route testing tools | [📖 Read Chapter 10](./chapters/10-troubleshooting-and-diagnostics/README.md) |
+| **11** | ⚡ **Quick Reference & Master Cheat Sheet** | Traefik v3 label cheat sheet, rule syntax, production templates, middleware library | [📖 Read Chapter 11](./chapters/11-quick-reference-and-cheat-sheet/README.md) |
 
 ### 🟠 Stage 4: Non-HTTP, Observability & Enterprise Security (Intermediate → Hard)
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
-| **12** | 🔌 **TCP & UDP Routing (Non-HTTP)** | Routing databases (Postgres/Redis), game servers, SNI & TLS passthrough | [📖 Read Chapter 12](./examples/12-tcp-udp-routing/README.md) |
-| **13** | 📈 **Observability: Metrics, Tracing & Logs** | Native Prometheus metrics, OpenTelemetry/Jaeger tracing, Grafana & JSON access logs | [📖 Read Chapter 13](./examples/13-observability-metrics-tracing/README.md) |
-| **14** | 🔐 **SSO & ForwardAuth (Authelia)** | Centralized 2FA/MFA Single Sign-On portal protecting all subdomains (`/api/authz/forward-auth`) | [📖 Read Chapter 14](./examples/14-sso-forwardauth-authelia/README.md) |
-| **15** | 🛡️ **Custom SSL & Mutual TLS (mTLS)** | Internal CA / commercial certificates, client certificate verification | [📖 Read Chapter 15](./examples/15-custom-ssl-and-mtls/README.md) |
-| **16** | 🛑 **Plugins & WAF Security (CrowdSec)** | Traefik plugin ecosystem, CrowdSec bouncer (`v1.8.4`) & real-time IP banning | [📖 Read Chapter 16](./examples/16-plugins-and-crowdsec/README.md) |
+| **12** | 🔌 **TCP & UDP Routing (Non-HTTP)** | Routing databases (Postgres/Redis), game servers, SNI & TLS passthrough | [📖 Read Chapter 12](./chapters/12-tcp-udp-routing/README.md) |
+| **13** | 📈 **Observability: Metrics, Tracing & Logs** | Native Prometheus metrics, OpenTelemetry/Jaeger tracing, Grafana & JSON access logs | [📖 Read Chapter 13](./chapters/13-observability-metrics-tracing/README.md) |
+| **14** | 🔐 **SSO & ForwardAuth (Authelia)** | Centralized 2FA/MFA Single Sign-On portal protecting all subdomains (`/api/authz/forward-auth`) | [📖 Read Chapter 14](./chapters/14-sso-forwardauth-authelia/README.md) |
+| **15** | 🛡️ **Custom SSL & Mutual TLS (mTLS)** | Internal CA / commercial certificates, client certificate verification | [📖 Read Chapter 15](./chapters/15-custom-ssl-and-mtls/README.md) |
+| **16** | 🛑 **Plugins & WAF Security (CrowdSec)** | Traefik plugin ecosystem, CrowdSec bouncer (`v1.8.4`) & real-time IP banning | [📖 Read Chapter 16](./chapters/16-plugins-and-crowdsec/README.md) |
 
 ### 🔴 Stage 5: Modern Protocols, Traffic Engineering & Zero-Trust (Hard)
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
-| **17** | ⚡ **HTTP/3 (QUIC) & Zstd/Brotli** | Traefik v3 native HTTP/3 QUIC over UDP and Zstd/Brotli/Gzip compression | [📖 Read Chapter 17](./examples/17-http3-quic-and-brotli/README.md) |
-| **18** | ⚖️ **Canary & Traffic Mirroring** | Weighted Round Robin (Canary Deployments) and Traffic Shadowing | [📖 Read Chapter 18](./examples/18-canary-and-mirroring/README.md) |
-| **19** | 🧩 **Multi-Layer Routing, Tap & Wasm (v3.8)** | Traefik v3.6–v3.8 `parentRefs`, service middlewares, native `tap` auditing, Wasm & Yaegi v2 | [📖 Read Chapter 19](./examples/19-v38-multilayer-routing-tap-and-wasm/README.md) |
-| **20** | 🛡️ **Resilience & Zero-Trust Hardening** | `failover`, `circuitBreaker`, status `retry`, `docker-socket-proxy` & SPIFFE/SPIRE | [📖 Read Chapter 20](./examples/20-resilience-failover-spiffe-and-security/README.md) |
-| **21** | 🦖 **Tailscale Zero-Trust Integration** | Traefik v3 Tailscale certificates for secure, private VPN mesh routing | [📖 Read Chapter 21](./examples/21-tailscale-integration/README.md) |
+| **17** | ⚡ **HTTP/3 (QUIC) & Zstd/Brotli** | Traefik v3 native HTTP/3 QUIC over UDP and Zstd/Brotli/Gzip compression | [📖 Read Chapter 17](./chapters/17-http3-quic-and-brotli/README.md) |
+| **18** | ⚖️ **Canary & Traffic Mirroring** | Weighted Round Robin (Canary Deployments) and Traffic Shadowing | [📖 Read Chapter 18](./chapters/18-canary-and-mirroring/README.md) |
+| **19** | 🧩 **Multi-Layer Routing, Tap & Wasm (v3.8)** | Traefik v3.6–v3.8 `parentRefs`, service middlewares, native `tap` auditing, Wasm & Yaegi v2 | [📖 Read Chapter 19](./chapters/19-v38-multilayer-routing-tap-and-wasm/README.md) |
+| **20** | 🛡️ **Resilience & Zero-Trust Hardening** | `failover`, `circuitBreaker`, status `retry`, `docker-socket-proxy` & SPIFFE/SPIRE | [📖 Read Chapter 20](./chapters/20-resilience-failover-spiffe-and-security/README.md) |
+| **21** | 🦖 **Tailscale Zero-Trust Integration** | Traefik v3 Tailscale certificates for secure, private VPN mesh routing | [📖 Read Chapter 21](./chapters/21-tailscale-integration/README.md) |
 
 ### ☸️ Stage 6: Kubernetes & Cloud-Native (Cluster Scale)
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
-| **22** | ☸️ **Kubernetes (K3s) & CRDs** | Translating Docker labels to Kubernetes `IngressRoute`, `Middleware` (`traefik.io/v1alpha1`) & `Secret` | [📖 Read Chapter 22](./examples/22-kubernetes-ingressroute/README.md) |
-| **23** | 🧭 **K8s Gateway API & NGINX Migration** | Kubernetes Gateway API (`v1.7`) and zero-rewrite `kubernetesIngressNGINX` provider | [📖 Read Chapter 23](./examples/23-kubernetes-gateway-api-and-nginx-migration/README.md) |
+| **22** | ☸️ **Kubernetes (K3s) & CRDs** | Translating Docker labels to Kubernetes `IngressRoute`, `Middleware` (`traefik.io/v1alpha1`) & `Secret` | [📖 Read Chapter 22](./chapters/22-kubernetes-ingressroute/README.md) |
+| **23** | 🧭 **K8s Gateway API & NGINX Migration** | Kubernetes Gateway API (`v1.7`) and zero-rewrite `kubernetesIngressNGINX` provider | [📖 Read Chapter 23](./chapters/23-kubernetes-gateway-api-and-nginx-migration/README.md) |
 
 ### 🧩 Stage 7: Extra Web Middlewares, CLI & Top GitHub Ecosystem Patterns
 | # | Chapter | Topic & Highlights | Chapter Guide & Offline Examples |
 |---|---------|-------------------|----------------------------------|
-| **24** | 🌐 **CORS, ErrorPages, InFlightReq & CLI Flags** | SPA CORS headers, `redirectRegex`, custom error pages, `inFlightReq`, CLI flags, Swarm & `/plugins-local` | [📖 Read Chapter 24](./examples/24-cors-errorpages-and-cli-patterns/README.md) |
-| **25** | 🌍 **Ecosystem Power-Ups & Top 20 GitHub Patterns** | Trusted Real-IP (`forwardedHeaders`/`proxyProtocol`), `traefik-certs-dumper`, `Tinyauth`/OIDC, `Sablier` scale-to-zero, `traefik-kop`, Edge Plugins & Top 20 GitHub audit | [📖 Read Chapter 25](./examples/25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md) |
+| **24** | 🌐 **CORS, ErrorPages, InFlightReq & CLI Flags** | SPA CORS headers, `redirectRegex`, custom error pages, `inFlightReq`, CLI flags, Swarm & `/plugins-local` | [📖 Read Chapter 24](./chapters/24-cors-errorpages-and-cli-patterns/README.md) |
+| **25** | 🌍 **Ecosystem Power-Ups & Top 20 GitHub Patterns** | Trusted Real-IP (`forwardedHeaders`/`proxyProtocol`), `traefik-certs-dumper`, `Tinyauth`/OIDC, `Sablier` scale-to-zero, `traefik-kop`, Edge Plugins & Top 20 GitHub audit | [📖 Read Chapter 25](./chapters/25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md) |
 
 ---
 
@@ -143,6 +143,6 @@ MIT License — see [LICENSE.md](LICENSE.md) for details.
 
 Made with ❤️ for the self-hosting community
 
-**[What is Traefik & How to Use It](./examples/00-what-is-traefik/README.md) · [Traefik Dashboard](./examples/02-traefik-dashboard/README.md) · [Glossary](./GLOSSARY.md) · [CGNAT Tunnel Guide](./CGNAT_TUNNEL_GUIDE.md) · [Challenges & Capstone](./CHALLENGES.md) · [Cheat Sheet](./examples/11-quick-reference-and-cheat-sheet/README.md)**
+**[What is Traefik & How to Use It](./chapters/00-what-is-traefik/README.md) · [Traefik Dashboard](./chapters/02-traefik-dashboard/README.md) · [Glossary](./GLOSSARY.md) · [CGNAT Tunnel Guide](./CGNAT_TUNNEL_GUIDE.md) · [Challenges & Capstone](./CHALLENGES.md) · [Cheat Sheet](./chapters/11-quick-reference-and-cheat-sheet/README.md)**
 
 </div>

@@ -46,17 +46,17 @@ while IFS= read -r -d '' ex_file; do
     created_env=$((created_env + 1))
     echo "   Created: ${env_file#"$REPO_ROOT"/}"
   fi
-done < <(find "$REPO_ROOT/examples" -name ".env.example" -print0)
+done < <(find "$REPO_ROOT/chapters" -name ".env.example" -print0)
 echo "   Total .env files created: $created_env"
 
 echo "4. Setting secure permissions (chmod 600) on acme.json files..."
 while IFS= read -r -d '' acme_file; do
   chmod 600 "$acme_file"
   echo "   chmod 600: ${acme_file#"$REPO_ROOT"/}"
-done < <(find "$REPO_ROOT/examples" -name "acme.json" -print0)
+done < <(find "$REPO_ROOT/chapters" -name "acme.json" -print0)
 
 echo "5. Marking shell scripts executable (chmod +x)..."
 find "$REPO_ROOT" -maxdepth 3 -name "*.sh" -exec chmod +x {} +
 
 echo ""
-echo "Lab environment ready! Start with Chapter 00 -> examples/00-what-is-traefik/README.md"
+echo "Lab environment ready! Start with Chapter 00 -> chapters/00-what-is-traefik/README.md"
