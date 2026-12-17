@@ -1,7 +1,4 @@
 - [🏠 Master Curriculum](/README.md)
-- [📖 Networking & SSL Glossary](/GLOSSARY.md)
-- [🏋️ Challenges & Final Capstone](/CHALLENGES.md)
-- [🌐 Hostel Wi-Fi / CGNAT Tunnel Guide](/CGNAT_TUNNEL_GUIDE.md)
 
 - **Stage 1: Foundation**
   - [00 — What is Traefik & All Components](/chapters/00-what-is-traefik/README.md)
@@ -43,3 +40,8 @@
   - [24 — CORS, ErrorPages, InFlight & CLI](/chapters/24-cors-errorpages-and-cli-patterns/README.md)
   - [25 — Top 20 GitHub Ecosystem Patterns](/chapters/25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md)
   - [26 — Traefik Plugins Deep Dive](/chapters/26-traefik-plugins-deep-dive/README.md)
+
+- **Extra Student Guides**
+  - [📖 Networking & SSL Glossary](/GLOSSARY.md)
+  - [🏋️ Challenges & Final Capstone](/CHALLENGES.md)
+  - [🌐 Hostel Wi-Fi / CGNAT Tunnel Guide](/CGNAT_TUNNEL_GUIDE.md)
