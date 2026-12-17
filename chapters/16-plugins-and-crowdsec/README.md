@@ -2,6 +2,8 @@
 
 Traefik features an extensible plugin ecosystem allowing you to load middleware plugins to provide **CrowdSec Intrusion Prevention**, **GeoIP Blocking**, and **Custom Header Manipulation**.
 
+> 📚 **New to Traefik Plugins?** Start with **[Chapter 26 — Traefik Plugins Deep Dive](../26-traefik-plugins-deep-dive/README.md)** for a complete beginner explanation of plugin types (`Middleware` vs `Provider`, `Yaegi v1/v2` vs `Wasm`), Catalog vs. Offline `localPlugins` installation, `/plugins-storage` caching, and troubleshooting!
+
 
 ---
 

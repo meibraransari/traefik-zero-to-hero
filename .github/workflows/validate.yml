@@ -124,3 +124,19 @@ jobs:
           test "$CODE" = "403"
           docker compose -f apps-docker-compose.yml down
           docker compose -f traefik-docker-compose.yml down
+
+      - name: Smoke test Chapter 26 (Local Plugin Yaegi v2)
+        run: |
+          cd chapters/26-traefik-plugins-deep-dive
+          docker compose -f traefik-docker-compose.yml up -d
+          docker compose -f apps-docker-compose.yml up -d
+          for i in $(seq 1 15); do
+            if curl -sSi -H "Host: plugin.example.com" http://127.0.0.1 | grep -q "X-Powered-By-Plugin: Traefik-Yaegi-v2"; then
+              break
+            fi
+            sleep 2
+          done
+          curl -sSi -H "Host: plugin.example.com" http://127.0.0.1 | grep -q "X-Powered-By-Plugin: Traefik-Yaegi-v2"
+          curl -sSf -H "Host: plugin.example.com" http://127.0.0.1 | grep -q "X-Plugin-Injected: true"
+          docker compose -f apps-docker-compose.yml down
+          docker compose -f traefik-docker-compose.yml down

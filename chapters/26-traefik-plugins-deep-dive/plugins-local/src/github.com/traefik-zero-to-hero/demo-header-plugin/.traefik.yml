@@ -1,0 +1,10 @@
+displayName: Zero-to-Hero Demo Header Plugin
+type: middleware
+runtimeVersion: v2
+import: github.com/traefik-zero-to-hero/demo-header-plugin
+summary: 'Injects custom request and response headers to demonstrate local Traefik plugins 100% offline.'
+testData:
+  requestHeaders:
+    X-Plugin-User: student
+  responseHeaders:
+    X-Plugin-Runtime: Traefik-Yaegi-v2

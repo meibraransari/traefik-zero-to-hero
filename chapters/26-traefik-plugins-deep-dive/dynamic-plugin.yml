@@ -1,0 +1,11 @@
+http:
+  middlewares:
+    # Configure the plugin declared under experimental.localPlugins.demo-header in traefik.yml
+    stamp-headers:
+      plugin:
+        demo-header:
+          requestHeaders:
+            X-Plugin-Injected: "true"
+            X-Plugin-Source: "traefik-local-plugin"
+          responseHeaders:
+            X-Powered-By-Plugin: "Traefik-Yaegi-v2"

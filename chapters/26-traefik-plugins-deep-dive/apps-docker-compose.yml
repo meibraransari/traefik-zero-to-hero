@@ -1,0 +1,18 @@
+name: ch26-apps
+
+services:
+  plugin-demo-app:
+    image: "traefik/whoami:latest"
+    container_name: "plugin-demo-app"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_net"
+      - "traefik.http.routers.plugin-demo.rule=Host(`plugin.${MY_DOMAIN:-example.com}`)"
+      - "traefik.http.routers.plugin-demo.entrypoints=web"
+      # Attach our File-Provider plugin middleware:
+      - "traefik.http.routers.plugin-demo.middlewares=stamp-headers@file"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

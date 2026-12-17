@@ -163,7 +163,7 @@ Instead of guessing why a request failed, Traefik exposes 4 observability compon
 ---
 
 ### 7. Plugin Engine (`experimental.plugins` & `localPlugins`)
-Want custom logic that isn't built into Traefik? Extend Traefik dynamically using two sandboxed runtimes ([Ch 16](../16-plugins-and-crowdsec/README.md), [Ch 19](../19-v38-multilayer-routing-tap-and-wasm/README.md)):
+Want custom logic that isn't built into Traefik? Extend Traefik dynamically using two sandboxed runtimes ([Ch 16](../16-plugins-and-crowdsec/README.md), [Ch 19](../19-v38-multilayer-routing-tap-and-wasm/README.md), **[Ch 26 Plugins Deep Dive](../26-traefik-plugins-deep-dive/README.md)**):
 - **Yaegi (Go Interpreter — `v1` & `v2`):** Runs Go middleware plugins at runtime without recompiling Traefik (e.g., CrowdSec bouncer in Ch 16). Traefik `v3.8+` adds **Yaegi v2** (`defaultRuntimeVersion: v2`) with memory/execution guardrails.
 - **WebAssembly (`http-wasm`):** Runs compiled `.wasm` middleware binaries written in Rust, Go, or C++ inside a strict sandbox.
 

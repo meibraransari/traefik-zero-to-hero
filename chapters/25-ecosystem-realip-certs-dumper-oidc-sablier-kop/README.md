@@ -188,4 +188,4 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
-[⬅️ Chapter 24 — Web Middlewares & CLI Patterns](../24-cors-errorpages-and-cli-patterns/README.md) | [🏠 Master Index](../../README.md) | [📖 Glossary](../../GLOSSARY.md)
+[⬅️ Chapter 24 — Web Middlewares & CLI Patterns](../24-cors-errorpages-and-cli-patterns/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 26 — Traefik Plugins Deep Dive](../26-traefik-plugins-deep-dive/README.md)

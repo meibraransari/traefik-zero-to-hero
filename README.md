@@ -69,13 +69,14 @@ Follow the curriculum in order—from **Concepts & Easy Local Labs** → **SSL &
 |---|---------|-------------------|----------------------------------|
 | **24** | 🌐 **CORS, ErrorPages, InFlightReq & CLI Flags** | SPA CORS headers, `redirectRegex`, custom error pages, `inFlightReq`, CLI flags, Swarm & `/plugins-local` | [📖 Read Chapter 24](./chapters/24-cors-errorpages-and-cli-patterns/README.md) |
 | **25** | 🌍 **Ecosystem Power-Ups & Top 20 GitHub Patterns** | Trusted Real-IP (`forwardedHeaders`/`proxyProtocol`), `traefik-certs-dumper`, `Tinyauth`/OIDC, `Sablier` scale-to-zero, `traefik-kop`, Edge Plugins & Top 20 GitHub audit | [📖 Read Chapter 25](./chapters/25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md) |
+| **26** | 🔌 **Traefik Plugins Deep Dive (Types, Install & Debug)** | Middleware vs Provider plugins, Catalog `plugins` vs offline `localPlugins`, Yaegi v1/v2 & Wasm, `/plugins-storage`, writing & debugging a local Go plugin | [📖 Read Chapter 26](./chapters/26-traefik-plugins-deep-dive/README.md) |
 
 ---
 
 ## ⚡ Prerequisites & First-Time Lab Setup
 
 ### 1. Required for All Local Labs (No Domain Needed!)
-Chapters **00–04, 06, 09–13, 15–20, 24–25** run **100% locally** on `127.0.0.1` using `curl -H "Host: ..."` or `/etc/hosts`:
+Chapters **00–04, 06, 09–13, 15–20, 24–26** run **100% locally** on `127.0.0.1` using `curl -H "Host: ..."` or `/etc/hosts`:
 - 🐳 **Docker & Docker Compose** installed and running
 - 🔧 **`curl`** (for testing routes from your terminal)
 

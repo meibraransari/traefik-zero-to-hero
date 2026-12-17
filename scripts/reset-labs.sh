@@ -12,7 +12,7 @@ CONTAINERS=(
   app-brotli app-v1 app-v2 app-api app-web tap-collector
   primary-app backup-app spa-api error-page-service
   realip-demo traefik-certs-dumper tinyauth tinyauth-protected-app
-  sablier sleepy-app traefik-kop-redis traefik-kop remote-app
+  sablier sleepy-app traefik-kop-redis traefik-kop remote-app plugin-demo-app
 )
 
 echo "Cleaning up any leftover Traefik lab containers..."
