@@ -131,4 +131,14 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Headers & CORS Middleware](https://doc.traefik.io/traefik/middlewares/http/headers/)
+- [RedirectRegex Middleware](https://doc.traefik.io/traefik/middlewares/http/redirectregex/)
+- [Errors (Custom Error Pages) Middleware](https://doc.traefik.io/traefik/middlewares/http/errors/)
+- [InFlightReq Middleware](https://doc.traefik.io/traefik/middlewares/http/inflightreq/)
+- [Docker Swarm & Redis Providers](https://doc.traefik.io/traefik/providers/swarm/)
+
+---
+
 [⬅️ Chapter 23 — K8s Gateway API & NGINX Migration](../23-kubernetes-gateway-api-and-nginx-migration/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 25 — Ecosystem Power-Ups](../25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md)

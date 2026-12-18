@@ -119,4 +119,11 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [ACME DNS-01 Challenge & Providers](https://doc.traefik.io/traefik/https/acme/)
+- [Routers & Wildcard TLS Domains](https://doc.traefik.io/traefik/routing/routers/)
+
+---
+
 [⬅️ Chapter 06 — Redirect HTTP to HTTPS](../06-http-to-https-redirect/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 08 — Production Stack](../08-production-ready-stack/README.md)

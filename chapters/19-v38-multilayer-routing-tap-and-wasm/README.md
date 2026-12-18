@@ -136,4 +136,12 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Routing Overview (Multi-Layer & Service Middlewares)](https://doc.traefik.io/traefik/routing/overview/)
+- [HTTP Middlewares Overview](https://doc.traefik.io/traefik/middlewares/overview/)
+- [Plugins (Wasm & Yaegi v2)](https://doc.traefik.io/traefik/plugins/)
+
+---
+
 [⬅️ Chapter 18 — Canary & Mirroring](../18-canary-and-mirroring/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 20 — Resilience & Zero-Trust](../20-resilience-failover-spiffe-and-security/README.md)

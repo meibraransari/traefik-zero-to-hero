@@ -115,7 +115,6 @@ Using [`.devcontainer/devcontainer.json`](./.devcontainer/devcontainer.json), th
 - **Locally in VS Code (Dev Containers):**
   1. Start **Docker Desktop** and install the VS Code **Dev Containers** extension (`ms-vscode-remote.remote-containers`).
   2. Open this folder in VS Code → press **`Ctrl+Shift+P`** (or click bottom-left **`><`**) → choose **`Dev Containers: Reopen in Container`**.
-- **Searchable Course Website (GitHub Pages):** Enable **Settings → Pages → Source: GitHub Actions** on GitHub—[`.github/workflows/pages.yml`](./.github/workflows/pages.yml) automatically builds and publishes the Docsify textbook ([`index.html`](./index.html) & [`_sidebar.md`](./_sidebar.md)) on every push to `main`.
 
 > 📚 **Extra Beginner Resources:**
 > - 📖 **[Networking, SSL & Traefik Glossary](./GLOSSARY.md)** — Plain-English decoder for Ports, IP Zones, ACME, SNI, SAN, TLS Termination vs. Passthrough.

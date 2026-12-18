@@ -149,4 +149,12 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [HTTP Middlewares Overview](https://doc.traefik.io/traefik/middlewares/overview/)
+- [BasicAuth Middleware](https://doc.traefik.io/traefik/middlewares/http/basicauth/)
+- [StripPrefix Middleware](https://doc.traefik.io/traefik/middlewares/http/stripprefix/)
+
+---
+
 [⬅️ Chapter 03 — Local IP Routing](../03-local-ip-routing/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 05 — Let's Encrypt HTTP](../05-letsencrypt-http-challenge/README.md)

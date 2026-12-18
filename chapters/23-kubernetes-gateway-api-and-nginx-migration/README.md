@@ -107,4 +107,12 @@ kubectl delete -f 01-gateway.yaml
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Kubernetes Gateway API Provider](https://doc.traefik.io/traefik/providers/kubernetes-gateway/)
+- [Kubernetes Ingress NGINX Migration Provider](https://doc.traefik.io/traefik/providers/kubernetes-ingress-nginx/)
+- [Standard Kubernetes Ingress Provider](https://doc.traefik.io/traefik/providers/kubernetes-ingress/)
+
+---
+
 [⬅️ Chapter 22 — Kubernetes IngressRoute](../22-kubernetes-ingressroute/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 24 — Web Middlewares & CLI Patterns](../24-cors-errorpages-and-cli-patterns/README.md)

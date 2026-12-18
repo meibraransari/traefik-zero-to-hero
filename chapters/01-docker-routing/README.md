@@ -181,4 +181,12 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Docker Provider Reference](https://doc.traefik.io/traefik/providers/docker/)
+- [HTTP Routers & Rule Matchers](https://doc.traefik.io/traefik/routing/routers/)
+- [HTTP Services & Load Balancing](https://doc.traefik.io/traefik/routing/services/)
+
+---
+
 [⬅️ Chapter 00 — What is Traefik & How to Use It](../00-what-is-traefik/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 02 — Traefik Dashboard](../02-traefik-dashboard/README.md)

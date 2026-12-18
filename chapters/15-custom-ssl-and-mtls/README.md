@@ -128,4 +128,11 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [TLS Certificates, Stores & Mutual TLS (mTLS)](https://doc.traefik.io/traefik/https/tls/)
+- [Services & ServersTransport Options](https://doc.traefik.io/traefik/routing/services/)
+
+---
+
 [⬅️ Chapter 14 — SSO & ForwardAuth](../14-sso-forwardauth-authelia/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 16 — Plugins & Security](../16-plugins-and-crowdsec/README.md)

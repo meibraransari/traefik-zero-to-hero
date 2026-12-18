@@ -70,4 +70,12 @@ docker network create traefik_net || true
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Traefik Routers & Rule Syntax](https://doc.traefik.io/traefik/routing/routers/)
+- [HTTP Middlewares Reference](https://doc.traefik.io/traefik/middlewares/overview/)
+- [Configuration Providers Overview](https://doc.traefik.io/traefik/providers/overview/)
+
+---
+
 [⬅️ Chapter 10 — Troubleshooting](../10-troubleshooting-and-diagnostics/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 12 — TCP/UDP Routing](../12-tcp-udp-routing/README.md)

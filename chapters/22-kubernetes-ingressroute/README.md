@@ -110,4 +110,11 @@ kubectl delete -f 03-middleware.yaml
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Kubernetes CRD Provider (IngressRoute & Middleware)](https://doc.traefik.io/traefik/providers/kubernetes-crd/)
+- [HTTP Middlewares Reference](https://doc.traefik.io/traefik/middlewares/overview/)
+
+---
+
 [⬅️ Chapter 21 — Tailscale](../21-tailscale-integration/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 23 — K8s Gateway API & NGINX Migration](../23-kubernetes-gateway-api-and-nginx-migration/README.md)

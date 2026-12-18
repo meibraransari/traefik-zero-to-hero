@@ -140,4 +140,11 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [TCP Routing & TLS Passthrough](https://doc.traefik.io/traefik/routing/tcp/)
+- [UDP Stream Routing](https://doc.traefik.io/traefik/routing/udp/)
+
+---
+
 [⬅️ Chapter 11 — Quick Reference](../11-quick-reference-and-cheat-sheet/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 13 — Observability & Metrics](../13-observability-metrics-tracing/README.md)

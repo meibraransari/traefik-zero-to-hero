@@ -109,4 +109,11 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [EntryPoints Global HTTP-to-HTTPS Redirections](https://doc.traefik.io/traefik/routing/entrypoints/)
+- [RedirectScheme Middleware](https://doc.traefik.io/traefik/middlewares/http/redirectscheme/)
+
+---
+
 [⬅️ Chapter 05 — Let's Encrypt HTTP](../05-letsencrypt-http-challenge/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 07 — Let's Encrypt DNS](../07-letsencrypt-dns-challenge-cloudflare/README.md)

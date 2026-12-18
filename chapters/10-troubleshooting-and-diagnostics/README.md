@@ -117,4 +117,13 @@ docker compose -f traefik-debug-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Traefik Logs Configuration](https://doc.traefik.io/traefik/observability/logs/)
+- [HTTP Access Logs Reference](https://doc.traefik.io/traefik/observability/access-logs/)
+- [Dashboard & Internal API Debugging](https://doc.traefik.io/traefik/operations/dashboard/)
+- [REST API Endpoints](https://doc.traefik.io/traefik/operations/api/)
+
+---
+
 [⬅️ Chapter 09 — Advanced Config](../09-advanced-configuration/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 11 — Master Cheat Sheet](../11-quick-reference-and-cheat-sheet/README.md)

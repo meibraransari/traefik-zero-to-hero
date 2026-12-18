@@ -114,4 +114,11 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [EntryPoints & HTTP/3 (QUIC)](https://doc.traefik.io/traefik/routing/entrypoints/)
+- [Compress Middleware (Zstd, Brotli, Gzip)](https://doc.traefik.io/traefik/middlewares/http/compress/)
+
+---
+
 [⬅️ Chapter 16 — Plugins & Security](../16-plugins-and-crowdsec/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 18 — Canary & Mirroring](../18-canary-and-mirroring/README.md)

@@ -133,4 +133,13 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [TLS Options, Versions & Cipher Suites](https://doc.traefik.io/traefik/https/tls/)
+- [Security Headers Middleware](https://doc.traefik.io/traefik/middlewares/http/headers/)
+- [RateLimit Middleware](https://doc.traefik.io/traefik/middlewares/http/ratelimit/)
+- [Active Service Health Checks](https://doc.traefik.io/traefik/routing/services/)
+
+---
+
 [⬅️ Chapter 08 — Production Stack](../08-production-ready-stack/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 10 — Troubleshooting](../10-troubleshooting-and-diagnostics/README.md)

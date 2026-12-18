@@ -188,4 +188,13 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [EntryPoints (forwardedHeaders & proxyProtocol)](https://doc.traefik.io/traefik/routing/entrypoints/)
+- [Docker Provider (allowNonRunning)](https://doc.traefik.io/traefik/providers/docker/)
+- [Redis KV Provider](https://doc.traefik.io/traefik/providers/redis/)
+- [ForwardAuth & Plugins Reference](https://doc.traefik.io/traefik/middlewares/http/forwardauth/)
+
+---
+
 [⬅️ Chapter 24 — Web Middlewares & CLI Patterns](../24-cors-errorpages-and-cli-patterns/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 26 — Traefik Plugins Deep Dive](../26-traefik-plugins-deep-dive/README.md)

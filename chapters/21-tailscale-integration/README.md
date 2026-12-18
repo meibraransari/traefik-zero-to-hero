@@ -102,4 +102,11 @@ docker compose -f traefik-tailscale-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Traefik Tailscale Certificate Resolver](https://doc.traefik.io/traefik/https/tailscale/)
+- [HTTPS & Certificate Resolvers Overview](https://doc.traefik.io/traefik/https/acme/)
+
+---
+
 [⬅️ Chapter 20 — Resilience & Zero-Trust](../20-resilience-failover-spiffe-and-security/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 22 — Kubernetes IngressRoute](../22-kubernetes-ingressroute/README.md)

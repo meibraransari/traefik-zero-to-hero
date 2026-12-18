@@ -150,4 +150,11 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Traefik Dashboard UI Guide](https://doc.traefik.io/traefik/operations/dashboard/)
+- [Traefik Internal REST API](https://doc.traefik.io/traefik/operations/api/)
+
+---
+
 [⬅️ Chapter 01 — Docker Routing](../01-docker-routing/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 03 — Local IP Routing](../03-local-ip-routing/README.md)

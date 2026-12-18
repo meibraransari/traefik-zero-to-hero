@@ -137,4 +137,13 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Securing the Traefik Dashboard & API](https://doc.traefik.io/traefik/operations/dashboard/)
+- [BasicAuth Middleware](https://doc.traefik.io/traefik/middlewares/http/basicauth/)
+- [IPAllowList Middleware](https://doc.traefik.io/traefik/middlewares/http/ipallowlist/)
+- [ACME Automatic HTTPS](https://doc.traefik.io/traefik/https/acme/)
+
+---
+
 [⬅️ Chapter 07 — Let's Encrypt DNS](../07-letsencrypt-dns-challenge-cloudflare/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 09 — Advanced Config](../09-advanced-configuration/README.md)

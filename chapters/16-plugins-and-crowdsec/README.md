@@ -129,4 +129,12 @@ docker compose -f crowdsec-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Traefik Plugins Overview](https://doc.traefik.io/traefik/plugins/)
+- [Traefik Official Plugin Catalog](https://plugins.traefik.io/)
+- [CrowdSec Bouncer Plugin Repository](https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin)
+
+---
+
 [⬅️ Chapter 15 — Custom SSL & mTLS](../15-custom-ssl-and-mtls/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 17 — HTTP/3 & Brotli](../17-http3-quic-and-brotli/README.md)

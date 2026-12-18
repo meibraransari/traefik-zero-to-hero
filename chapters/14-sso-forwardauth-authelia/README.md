@@ -119,4 +119,11 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [ForwardAuth Middleware](https://doc.traefik.io/traefik/middlewares/http/forwardauth/)
+- [Authelia Official Traefik Integration Guide](https://www.authelia.com/integration/proxies/traefik/)
+
+---
+
 [⬅️ Chapter 13 — Observability & Metrics](../13-observability-metrics-tracing/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 15 — Custom SSL & mTLS](../15-custom-ssl-and-mtls/README.md)

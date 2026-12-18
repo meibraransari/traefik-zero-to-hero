@@ -197,4 +197,12 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Traefik Plugins Official Guide (Yaegi & Wasm)](https://doc.traefik.io/traefik/plugins/)
+- [Traefik Plugin Catalog](https://plugins.traefik.io/)
+- [Official Demo Plugin Repository (plugindemo)](https://github.com/traefik/plugindemo)
+
+---
+
 [⬅️ Chapter 25 — Ecosystem Power-Ups](../25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md) | [🏠 Master Index](../../README.md) | [🛡️ Chapter 16 — CrowdSec Bouncer Plugin](../16-plugins-and-crowdsec/README.md)

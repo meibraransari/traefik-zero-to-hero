@@ -140,4 +140,14 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Failover Services](https://doc.traefik.io/traefik/routing/services/)
+- [CircuitBreaker Middleware](https://doc.traefik.io/traefik/middlewares/http/circuitbreaker/)
+- [Retry Middleware](https://doc.traefik.io/traefik/middlewares/http/retry/)
+- [SPIFFE Workload Identity & mTLS](https://doc.traefik.io/traefik/https/spiffe/)
+- [Docker Provider Security (Socket Proxy)](https://doc.traefik.io/traefik/providers/docker/)
+
+---
+
 [⬅️ Chapter 19 — Multi-Layer Routing, Tap & Wasm](../19-v38-multilayer-routing-tap-and-wasm/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 21 — Tailscale Zero-Trust](../21-tailscale-integration/README.md)

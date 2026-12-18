@@ -135,4 +135,11 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Let's Encrypt / ACME Certificate Resolvers](https://doc.traefik.io/traefik/https/acme/)
+- [EntryPoints & TLS Configuration](https://doc.traefik.io/traefik/routing/entrypoints/)
+
+---
+
 [⬅️ Chapter 04 — Middlewares](../04-middlewares-basicauth/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 06 — Redirect HTTP to HTTPS](../06-http-to-https-redirect/README.md)

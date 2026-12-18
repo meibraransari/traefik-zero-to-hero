@@ -148,4 +148,13 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Metrics Overview (Prometheus & OpenTelemetry)](https://doc.traefik.io/traefik/observability/metrics/overview/)
+- [Distributed Tracing Overview](https://doc.traefik.io/traefik/observability/tracing/overview/)
+- [Traefik Process Logs](https://doc.traefik.io/traefik/observability/logs/)
+- [HTTP Access Logs](https://doc.traefik.io/traefik/observability/access-logs/)
+
+---
+
 [⬅️ Chapter 12 — TCP & UDP Routing](../12-tcp-udp-routing/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 14 — SSO & ForwardAuth](../14-sso-forwardauth-authelia/README.md)

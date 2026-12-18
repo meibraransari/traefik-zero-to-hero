@@ -122,4 +122,11 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [File Provider (Dynamic YAML/TOML)](https://doc.traefik.io/traefik/providers/file/)
+- [HTTP Services & External Backends](https://doc.traefik.io/traefik/routing/services/)
+
+---
+
 [⬅️ Chapter 02 — Traefik Dashboard](../02-traefik-dashboard/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 04 — Middlewares & BasicAuth](../04-middlewares-basicauth/README.md)

@@ -134,6 +134,37 @@ SSL/HTTPS in Traefik is split into four clean pieces — plus three ways TLS can
   2. **TLS Passthrough (TCP):** Client &harr; encrypted TLS passes *untouched* through `tcp.routers` (`tls.passthrough: true`) &rarr; Backend decrypts it (Ch 12).
   3. **End-to-End Re-Encryption:** Client &harr; HTTPS &harr; Traefik &harr; HTTPS (`server.scheme=https` + `ServersTransport`) &harr; HTTPS Backend.
 
+#### Example: End-to-End Re-Encryption (`Client ↔ HTTPS ↔ Traefik ↔ HTTPS ↔ Backend`)
+Use this when your backend app (e.g., an internal API, MinIO, or Cockpit) **only speaks HTTPS** and has its own self-signed or internal-CA certificate:
+
+1. **Define a `ServersTransport` in `dynamic_conf/transport.yml`** (how Traefik trusts the backend's HTTPS cert):
+```yaml
+http:
+  serversTransports:
+    # Option A (Recommended): Verify backend cert using your internal CA
+    backend-https-ca:
+      serverName: "internal-api.corp.local"
+      rootCAs:
+        - "/certs/internal-ca.crt"
+
+    # Option B (Dev / Self-Signed Backend Only): Skip backend cert verification
+    backend-https-insecure:
+      insecureSkipVerify: true
+```
+
+2. **Attach `tls` + `server.scheme=https` + `serverstransport` on your backend container:**
+```yaml
+labels:
+  - "traefik.enable=true"
+  - "traefik.http.routers.secure-api.entrypoints=websecure"
+  - "traefik.http.routers.secure-api.rule=Host(`api.example.com`)"
+  - "traefik.http.routers.secure-api.tls.certresolver=lets-encr"   # Leg 1: Browser <-> Traefik (Public HTTPS)
+  - "traefik.http.services.secure-api.loadbalancer.server.port=8443"
+  - "traefik.http.services.secure-api.loadbalancer.server.scheme=https"                  # Leg 2 uses HTTPS!
+  - "traefik.http.services.secure-api.loadbalancer.serverstransport=backend-https-ca@file"
+```
+> 🔒 **How It Works:** Traefik terminates the public Let's Encrypt certificate from the browser, inspects headers/middlewares cleanly, and then opens a **fresh encrypted TLS connection** to `container:8443` validated by `backend-https-ca@file`.
+
 ---
 
 ### 4. Outbound Transport (`ServersTransport` — Traefik &rarr; Backends)
@@ -330,6 +361,36 @@ Every Docker project in this course uses the same 3-part layout:
 | `traefik-docker-compose.yml` | **Traefik Container** — Publishes ports `80`/`443`, mounts `docker.sock:ro` & `traefik.yml`, joins `traefik_net` | Once at setup |
 | `<app>-docker-compose.yml` | **Your App Container** — Joins `traefik_net` and adds `traefik.*` labels | Every time you add/update an app (auto-reloaded!) |
 
+### Inside the Traefik Container: Standard Folders & Volume Mappings
+Every Traefik container reads its configs, certificates, plugins, and sockets from well-known paths inside the container. Here is what each mapped folder/file does:
+
+| Host Path (Your Folder) | Container Path | Purpose | Read/Write |
+|---|---|---|---|
+| `./traefik.yml` | `/traefik.yml` *(or `/etc/traefik/traefik.yml`)* | **Static config** loaded once on Traefik boot (`entryPoints`, `providers`, `api`, `log`) | `:ro` (Read-Only) |
+| `./dynamic_conf/` | `/dynamic_conf/` *(or `/etc/traefik/rules/` / `/etc/traefik/conf.d/`)* | **Dynamic rules directory** watched by `providers.file.directory` for LAN IPs, shared middlewares & TLS | `:ro` (Read-Only) |
+| `/var/run/docker.sock` | `/var/run/docker.sock` | **Docker socket** used by `providers.docker` to auto-discover running containers & labels | `:ro` (Read-Only) |
+| `./acme.json` | `/acme.json` *(or `/letsencrypt/acme.json`)* | **ACME certificate vault** storing Let's Encrypt certs (`chmod 600` required on host!) | Read/Write |
+| `./certs/` | `/certs/` *(or `/etc/traefik/certs/`)* | **Custom SSL / mTLS / Internal CA files** (`.crt`, `.key`) loaded via `tls.certificates` | `:ro` (Read-Only) |
+| `./plugins-local/` | `/plugins-local/` | **Offline local plugins** (`experimental.localPlugins`) structured as `src/<moduleName>/` | `:ro` (Read-Only) |
+| `plugins_vol` *(named vol)* | `/plugins-storage/` | **Plugin cache** so downloaded Catalog plugins don't re-download on container restart | Read/Write |
+| `./users_credentials` | `/users_credentials` *(or `/etc/traefik/users`)* | **`htpasswd` password file** referenced by `BasicAuth` middleware (`usersFile`) | `:ro` (Read-Only) |
+| `./logs/` *(optional)* | `/var/log/traefik/` | **File logs & JSON access logs** *(optional — default logs go to `stdout` for `docker logs traefik`)* | Read/Write |
+
+> 📁 **Tip on `/etc/traefik/rules` vs `/dynamic_conf`:**
+> Traefik does **not** force one hardcoded dynamic directory name — whatever path you set in `providers.file.directory:` inside `traefik.yml` is the path Traefik watches! In this course we mount `./dynamic_conf:/dynamic_conf:ro` (or `/etc/traefik/rules` / `/etc/traefik/conf.d` in production stacks). Just make sure the **container path in `docker-compose.yml`** matches **`providers.file.directory` in `traefik.yml`**!
+
+```yaml
+# Example volume mapping inside traefik-docker-compose.yml:
+volumes:
+  - "/var/run/docker.sock:/var/run/docker.sock:ro"
+  - "./traefik.yml:/etc/traefik/traefik.yml:ro"
+  - "./rules:/etc/traefik/rules:ro"           # Must match providers.file.directory: "/etc/traefik/rules"
+  - "./certs:/etc/traefik/certs:ro"
+  - "./acme.json:/letsencrypt/acme.json"        # Must match certificatesResolvers.*.acme.storage
+  - "./plugins-local:/plugins-local:ro"
+  - "traefik_plugins_storage:/plugins-storage"
+```
+
 ### Testing Domains Locally (Without Buying a Domain)
 You can run Chapters **01–04, 06, 09–13, 15–20** on your laptop without owning a real domain:
 1. **With `curl` (fastest):** `curl -H "Host: whoami.example.com" http://127.0.0.1`
@@ -352,6 +413,16 @@ This chapter is purely theoretical to explain the architecture. However, to see 
 
 **What to do next:**
 Move on to `01-docker-routing` where we will spin up our very first Traefik proxy and route traffic to a dummy application.
+
+---
+
+## 📚 Official Traefik Documentation
+
+- [Traefik Proxy Documentation Portal](https://doc.traefik.io/traefik/)
+- [Providers Overview (Docker, File, K8s, KV)](https://doc.traefik.io/traefik/providers/overview/)
+- [Routing Overview (EntryPoints, Routers, Services)](https://doc.traefik.io/traefik/routing/overview/)
+- [HTTP Middlewares Overview](https://doc.traefik.io/traefik/middlewares/overview/)
+- [Observability & Plugins Overview](https://doc.traefik.io/traefik/plugins/)
 
 ---
 

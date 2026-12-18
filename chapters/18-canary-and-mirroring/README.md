@@ -117,4 +117,11 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
+## 📚 Official Traefik Documentation
+
+- [Weighted Round Robin (WRR) & Traffic Mirroring Services](https://doc.traefik.io/traefik/routing/services/)
+- [HTTP Routers Reference](https://doc.traefik.io/traefik/routing/routers/)
+
+---
+
 [⬅️ Chapter 17 — HTTP/3 & Brotli](../17-http3-quic-and-brotli/README.md) | [🏠 Master Index](../../README.md) | [➡️ Next: Chapter 19 — Multi-Layer Routing, Tap & Wasm](../19-v38-multilayer-routing-tap-and-wasm/README.md)
