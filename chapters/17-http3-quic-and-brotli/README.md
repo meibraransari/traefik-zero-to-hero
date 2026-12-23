@@ -79,9 +79,20 @@ http:
 - **Local compression test (`curl -skI --resolve ...`):** Requires **Docker & Docker Compose v2**, `chmod 600 acme.json`, and free host ports **`80/tcp`**, **`443/tcp`**, **`443/udp`** (for HTTP/3 QUIC!), and **`8080`**.
 - **For real browser HTTP/3 (`h3`) over trusted HTTPS:** Requires a public domain `A` record pointing to your server, real email in [`traefik.yml`](./traefik.yml), and **both `443/tcp` and `443/udp` open** on your cloud firewall.
 
+> ⚠️ **Don't Forget — Update Domain Name & Email Before Starting:**
+> 1. **Domain Name in `.env`:** Change `MY_DOMAIN=example.com` to your real domain (and set Cloudflare credentials if using DNS-01).
+> 2. **Email in [`traefik.yml`](./traefik.yml):** Let's Encrypt rejects `@example.com` — update `email`:
+> ```yaml
+> certificatesResolvers:
+>   lets-encr:
+>     acme:
+>       email: your-email@example.com   # <-- Replace with your REAL email!
+> ```
+
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env
+# Edit .env (set MY_DOMAIN) and traefik.yml (replace your-email@example.com)
 chmod 600 acme.json
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d

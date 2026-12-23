@@ -83,9 +83,20 @@ labels:
 - **Config Setup:** Set `MY_DOMAIN` in `.env`, replace `your-email@example.com` in [`traefik.yml`](./traefik.yml), replace `example.com` in `authelia-configuration.yml` & `users_database.yml`, generate a real Argon2 password hash, and run `chmod 600 acme.json`.
 - Host ports **`80`**, **`443`**, and **`8080`** free.
 
+> ⚠️ **Don't Forget — Update Domain Name & Email Before Starting:**
+> 1. **Domain Name in `.env`:** Change `MY_DOMAIN=example.com` to your real domain (and set Cloudflare credentials if using DNS-01).
+> 2. **Email in [`traefik.yml`](./traefik.yml):** Let's Encrypt rejects `@example.com` — update `email`:
+> ```yaml
+> certificatesResolvers:
+>   lets-encr:
+>     acme:
+>       email: your-email@example.com   # <-- Replace with your REAL email!
+> ```
+
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env
+# Edit .env (set MY_DOMAIN) and traefik.yml (replace your-email@example.com)
 chmod 600 acme.json
 # Generate a real Argon2id password hash and paste it into users_database.yml:
 docker run --rm authelia/authelia:latest authelia crypto hash generate argon2 --password 'YourStrongPassword'

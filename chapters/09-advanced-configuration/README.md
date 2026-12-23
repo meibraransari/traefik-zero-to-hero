@@ -95,9 +95,20 @@ labels:
 - **Local testing (`curl -sk --resolve ...`):** Works locally with **Docker & Docker Compose v2**, ports **`80`**, **`443`**, **`8080`** free, and `chmod 600 acme.json`.
 - **For real Let's Encrypt certs on a public server:** Set `MY_DOMAIN` + `CF_DNS_API_TOKEN` in `.env`, add a Cloudflare wildcard `A` (`*`) record to your VPS IP, and replace `your-email@example.com` in [`traefik.yml`](./traefik.yml).
 
+> ⚠️ **Don't Forget — Update Domain Name & Email Before Starting:**
+> 1. **Domain Name in `.env`:** Change `MY_DOMAIN=example.com` to your real domain (and set Cloudflare credentials if using DNS-01).
+> 2. **Email in [`traefik.yml`](./traefik.yml):** Let's Encrypt rejects `@example.com` — update `email`:
+> ```yaml
+> certificatesResolvers:
+>   lets-encr:
+>     acme:
+>       email: your-email@example.com   # <-- Replace with your REAL email!
+> ```
+
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env
+# Edit .env (set MY_DOMAIN) and traefik.yml (replace your-email@example.com)
 chmod 600 acme.json
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d

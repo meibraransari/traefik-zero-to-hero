@@ -80,6 +80,16 @@ labels:
 2. **Port 80 & Port 443** open and reachable from the public internet (Let's Encrypt cannot validate `localhost` or private LAN IPs via HTTP-01!).
 3. Replace `your-email@example.com` in [`traefik.yml`](./traefik.yml) with your real email address (Let's Encrypt rejects `@example.com`) and run `chmod 600 acme.json`.
 
+> ⚠️ **Don't Forget — Update Domain Name & Email Before Starting:**
+> 1. **Domain Name in `.env`:** Change `MY_DOMAIN=example.com` to your real domain (and set Cloudflare credentials if using DNS-01).
+> 2. **Email in [`traefik.yml`](./traefik.yml):** Let's Encrypt rejects `@example.com` — update `email`:
+> ```yaml
+> certificatesResolvers:
+>   lets-encr:
+>     acme:
+>       email: your-email@example.com   # <-- Replace with your REAL email!
+> ```
+
 **1. Prepare the Configuration & Permissions**
 ```bash
 cp -a .env.example .env

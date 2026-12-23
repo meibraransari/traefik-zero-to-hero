@@ -65,6 +65,15 @@ python diag-inspect-acme.py ../07-letsencrypt-dns-challenge-cloudflare/acme.json
 - **Docker & Docker Compose v2**, **`curl`**, and **`python3`** (used by `diag-inspect-acme.py`).
 - Host ports **`80`**, **`443`**, and **`8080`** free, and `chmod 600 acme.json`.
 
+> ⚠️ **If Testing Real Staging ACME in [`traefik-debug.yml`](./traefik-debug.yml):**
+> Update `MY_DOMAIN` in `.env` and replace `test@example.com` with your real email if testing staging issuance:
+> ```yaml
+> certificatesResolvers:
+>   lets-encr-staging:
+>     acme:
+>       email: test@example.com   # <-- Replace with your real email when testing ACME
+> ```
+
 **1. Prepare & Start the Debug Stack + Broken Practice Apps**
 ```bash
 cp -a .env.example .env

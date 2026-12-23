@@ -81,6 +81,16 @@ labels:
 2. **Cloudflare DNS Wildcard `A` Record:** `dnsChallenge` only creates a temporary `_acme-challenge` TXT record—you must add a DNS record in Cloudflare (**Type:** `A`, **Name:** `*`, **IPv4:** your VPS public IP; if Proxied/Orange Cloud, set SSL/TLS to **`Full (Strict)`**).
 3. **Real Email in `traefik.yml`:** Replace `your-email@example.com` in [`traefik.yml`](./traefik.yml) and run `chmod 600 acme.json`.
 
+> ⚠️ **Don't Forget — Update Domain Name & Email Before Starting:**
+> 1. **Domain Name in `.env`:** Change `MY_DOMAIN=example.com` to your real domain (and set Cloudflare credentials if using DNS-01).
+> 2. **Email in [`traefik.yml`](./traefik.yml):** Let's Encrypt rejects `@example.com` — update `email`:
+> ```yaml
+> certificatesResolvers:
+>   lets-encr:
+>     acme:
+>       email: your-email@example.com   # <-- Replace with your REAL email!
+> ```
+
 **1. Prepare the Environment & Permissions**
 ```bash
 cp -a .env.example .env

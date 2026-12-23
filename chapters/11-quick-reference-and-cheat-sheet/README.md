@@ -51,6 +51,16 @@ traefik . http . routers . my-app . rule = Host(`app.com`)
 - **None to browse:** This chapter is a reference library & copy-paste template collection.
 - **When deploying the production template files:** Requires **Docker & Docker Compose v2**, `traefik_net`, `chmod 600 acme.json`, a domain DNS `A` record, and your real email address.
 
+> ⚠️ **Don't Forget When Copying Templates — Update Domain Name & Email:**
+> 1. **Domain Name in `.env`:** Set `MY_DOMAIN=yourdomain.com`.
+> 2. **Email in [`traefik-production-template.yml`](./traefik-production-template.yml):** Replace `admin@example.com` with your real email:
+> ```yaml
+> certificatesResolvers:
+>   lets-encr:
+>     acme:
+>       email: admin@example.com   # <-- Replace with your REAL email!
+> ```
+
 This chapter acts as a reference library. There is no stack to deploy here!
 
 **What to do next:**

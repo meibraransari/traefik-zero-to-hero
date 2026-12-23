@@ -100,9 +100,20 @@ labels:
 - **CLI test clients (optional):** `redis-cli` (`redis-tools`) and `psql` (`postgresql-client`) on host (or run via temporary containers).
 - **For real Postgres TLS certs (`lets-encr`):** Configure Cloudflare credentials in `.env`, wildcard `A` (`*`) DNS record, and real email in [`traefik.yml`](./traefik.yml).
 
+> ⚠️ **Don't Forget — Update Domain Name & Email Before Starting:**
+> 1. **Domain Name in `.env`:** Change `MY_DOMAIN=example.com` to your real domain (and set Cloudflare credentials if using DNS-01).
+> 2. **Email in [`traefik.yml`](./traefik.yml):** Let's Encrypt rejects `@example.com` — update `email`:
+> ```yaml
+> certificatesResolvers:
+>   lets-encr:
+>     acme:
+>       email: your-email@example.com   # <-- Replace with your REAL email!
+> ```
+
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env
+# Edit .env (set MY_DOMAIN) and traefik.yml (replace your-email@example.com)
 chmod 600 acme.json
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d

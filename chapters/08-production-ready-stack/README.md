@@ -116,6 +116,16 @@ docker run --rm httpd:alpine htpasswd -Bbn admin 'password' > users_credentials
    - Set `MY_DOMAIN` and `CF_DNS_API_TOKEN` (`Zone:Read` + `DNS:Edit`) in `.env`.
    - Replace `your-email@example.com` in [`traefik.yml`](./traefik.yml) with your real email address (Let's Encrypt rejects `@example.com`).
 
+> ⚠️ **Don't Forget — Update Domain Name & Email Before Starting:**
+> 1. **Domain Name in `.env`:** Change `MY_DOMAIN=example.com` to your real domain (and set Cloudflare credentials if using DNS-01).
+> 2. **Email in [`traefik.yml`](./traefik.yml):** Let's Encrypt rejects `@example.com` — update `email`:
+> ```yaml
+> certificatesResolvers:
+>   lets-encr:
+>     acme:
+>       email: your-email@example.com   # <-- Replace with your REAL email!
+> ```
+
 **1. Prepare & Start the Production Stack**
 ```bash
 cp -a .env.example .env
