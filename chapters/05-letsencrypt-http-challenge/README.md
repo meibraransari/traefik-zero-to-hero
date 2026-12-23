@@ -75,9 +75,10 @@ labels:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-⚠️ **Prerequisites:**
+### Prerequisites (Before Starting)
 1. A real domain name whose DNS `A` record points to your server's **public IP** (e.g., `whoami.yourdomain.com -> YOUR_PUBLIC_IP`).
 2. **Port 80 & Port 443** open and reachable from the public internet (Let's Encrypt cannot validate `localhost` or private LAN IPs via HTTP-01!).
+3. Replace `your-email@example.com` in [`traefik.yml`](./traefik.yml) with your real email address (Let's Encrypt rejects `@example.com`) and run `chmod 600 acme.json`.
 
 **1. Prepare the Configuration & Permissions**
 ```bash

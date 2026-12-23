@@ -115,6 +115,11 @@ If Container A has ``Host(`app.example.com`)`` and Container B has ``Host(`app.e
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **100% Local Lab (No domain needed):** Uses `curl -H "Host: ..."` against `127.0.0.1`.
+- **Docker & Docker Compose v2** running, with any previous Traefik container stopped (`./scripts/reset-labs.sh`).
+- Host ports **`80`** and **`8080`** free.
+
 **1. Prepare & Start Traefik + Multiple Containers**
 Open your terminal in this chapter's folder and run:
 ```bash

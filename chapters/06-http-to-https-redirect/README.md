@@ -74,6 +74,10 @@ entryPoints:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **Local redirect test (`curl -I http://127.0.0.1` → `301`):** Works 100% locally with **Docker & Docker Compose v2** and ports **`80`**, **`443`**, **`8080`** free.
+- **If issuing real HTTPS certs via `lets-encr`:** Set `MY_DOMAIN` + `CF_DNS_API_TOKEN` in `.env`, add a Cloudflare wildcard `A` (`*`) record to your VPS IP, replace `your-email@example.com` in [`traefik.yml`](./traefik.yml), and run `chmod 600 acme.json`.
+
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env

@@ -78,6 +78,11 @@ labels:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **Public Domain & Ports:** A registered domain with DNS `A` records (`auth.yourdomain.com`, `whoami.yourdomain.com`, or wildcard `*`) pointing to your public server IP, and ports **`80`**, **`443`** open on your firewall (HTTP-01 ACME).
+- **Config Setup:** Set `MY_DOMAIN` in `.env`, replace `your-email@example.com` in [`traefik.yml`](./traefik.yml), replace `example.com` in `authelia-configuration.yml` & `users_database.yml`, generate a real Argon2 password hash, and run `chmod 600 acme.json`.
+- Host ports **`80`**, **`443`**, and **`8080`** free.
+
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env

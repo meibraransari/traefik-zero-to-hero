@@ -134,6 +134,10 @@ Look inside [`./plugins-local/src/github.com/traefik-zero-to-hero/demo-header-pl
 
 ## 🚀 Demo Time: Run & Modify a Real Local Plugin 100% Offline!
 
+### Prerequisites (Before Starting)
+- **100% Offline Local Lab (No internet or domain needed):** Loads our custom Go plugin directly from `./plugins-local`.
+- **Docker & Docker Compose v2** running, **`curl`**, and host ports **`80`** & **`8080`** free.
+
 In this lab, we boot Traefik `v3.8.2` loading our custom local Go plugin (`demo-header`) completely offline—no GitHub download required!
 
 **1. Start Traefik (Local Plugin Mode) + `plugin-demo-app`**

@@ -70,6 +70,10 @@ spec:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **Kubernetes Cluster:** A running K3s, Kind, Minikube, or managed Kubernetes cluster with **`kubectl`** configured.
+- **Traefik Installed in Cluster:** Traefik v3 deployed with the `kubernetesCRD` provider and `traefik.io/v1alpha1` CRDs (`IngressRoute`, `Middleware`) available.
+
 **1. Apply the Manifests (Requires a K8s/K3s cluster)**
 ```bash
 kubectl apply -f 01-deployment.yaml

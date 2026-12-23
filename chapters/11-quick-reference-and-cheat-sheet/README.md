@@ -47,6 +47,10 @@ traefik . http . routers . my-app . rule = Host(`app.com`)
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **None to browse:** This chapter is a reference library & copy-paste template collection.
+- **When deploying the production template files:** Requires **Docker & Docker Compose v2**, `traefik_net`, `chmod 600 acme.json`, a domain DNS `A` record, and your real email address.
+
 This chapter acts as a reference library. There is no stack to deploy here!
 
 **What to do next:**

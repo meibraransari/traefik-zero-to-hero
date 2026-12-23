@@ -93,6 +93,11 @@ labels:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **100% Local Lab (No domain needed).**
+- **Docker & Docker Compose v2** running, `curl` installed, and ports **`80`** & **`8080`** free.
+- *(Optional)* `apache2-utils` (`htpasswd`) on host if customizing `users_credentials`—or use the `httpd:alpine` Docker one-liner included above.
+
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env

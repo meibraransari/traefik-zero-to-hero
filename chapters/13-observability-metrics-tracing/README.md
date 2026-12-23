@@ -114,6 +114,11 @@ accessLog:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **100% Local Lab (No domain needed).**
+- **Docker & Docker Compose v2** running with any previous `traefik` container stopped.
+- Free host ports **`80`**, **`8080`** (Dashboard), **`8082`** (Metrics), **`9090`** (Prometheus), **`3000`** (Grafana), **`16686`** (Jaeger UI), and **`4317`** (OTLP gRPC).
+
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env

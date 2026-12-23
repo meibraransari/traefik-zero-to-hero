@@ -78,6 +78,11 @@ labels:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **100% Local Lab (No domain or public IP needed).**
+- **Docker & Docker Compose v2**, **`curl`**, and **`openssl`** installed on your host (required by `./generate-certs.sh`).
+- Host ports **`80`**, **`443`**, and **`8080`** free.
+
 **1. Prepare, Generate Certificates & Start the Stack**
 ```bash
 cp -a .env.example .env

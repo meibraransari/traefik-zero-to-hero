@@ -83,6 +83,11 @@ labels:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **Internet Access at Startup:** Required on first boot so Traefik can download `crowdsec-bouncer-traefik-plugin` (`v1.8.4`) from the Plugin Catalog / GitHub.
+- **Docker & Docker Compose v2**, **`curl`**, and host ports **`80`**, **`443`**, **`8080`** free.
+- Remember to generate your CrowdSec LAPI key (`docker exec crowdsec cscli bouncers add traefik-bouncer`) and paste it into `dynamic-crowdsec.yml` before starting Traefik.
+
 **1. Prepare & Start CrowdSec + Traefik Stack**
 ```bash
 cp -a .env.example .env

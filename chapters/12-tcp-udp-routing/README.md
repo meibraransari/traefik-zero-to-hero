@@ -95,6 +95,11 @@ labels:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **Local TCP/UDP testing:** **Docker & Docker Compose v2**, `chmod 600 acme.json`, and free host ports **`80`**, **`443`**, **`5432`** (Postgres), **`6379`** (Redis), **`8080`** (Dashboard), and **`25565/udp`**.
+- **CLI test clients (optional):** `redis-cli` (`redis-tools`) and `psql` (`postgresql-client`) on host (or run via temporary containers).
+- **For real Postgres TLS certs (`lets-encr`):** Configure Cloudflare credentials in `.env`, wildcard `A` (`*`) DNS record, and real email in [`traefik.yml`](./traefik.yml).
+
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env

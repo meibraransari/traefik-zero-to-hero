@@ -75,6 +75,10 @@ http:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **Local compression test (`curl -skI --resolve ...`):** Requires **Docker & Docker Compose v2**, `chmod 600 acme.json`, and free host ports **`80/tcp`**, **`443/tcp`**, **`443/udp`** (for HTTP/3 QUIC!), and **`8080`**.
+- **For real browser HTTP/3 (`h3`) over trusted HTTPS:** Requires a public domain `A` record pointing to your server, real email in [`traefik.yml`](./traefik.yml), and **both `443/tcp` and `443/udp` open** on your cloud firewall.
+
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env

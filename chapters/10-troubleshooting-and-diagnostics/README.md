@@ -60,6 +60,11 @@ python diag-inspect-acme.py ../07-letsencrypt-dns-challenge-cloudflare/acme.json
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **100% Local Lab (No domain needed).**
+- **Docker & Docker Compose v2**, **`curl`**, and **`python3`** (used by `diag-inspect-acme.py`).
+- Host ports **`80`**, **`443`**, and **`8080`** free, and `chmod 600 acme.json`.
+
 **1. Prepare & Start the Debug Stack + Broken Practice Apps**
 ```bash
 cp -a .env.example .env

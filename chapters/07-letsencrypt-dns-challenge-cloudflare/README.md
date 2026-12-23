@@ -76,7 +76,10 @@ labels:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
-⚠️ **Prerequisite:** You need a registered domain name managed by Cloudflare DNS, and a valid Cloudflare API Token (`Zone:DNS:Edit`).
+### Prerequisites (Before Starting)
+1. **Cloudflare Domain & Scoped Token:** A registered domain managed by Cloudflare DNS and an API Token with **`Zone:Read`** + **`Zone:DNS:Edit`** permissions.
+2. **Cloudflare DNS Wildcard `A` Record:** `dnsChallenge` only creates a temporary `_acme-challenge` TXT record—you must add a DNS record in Cloudflare (**Type:** `A`, **Name:** `*`, **IPv4:** your VPS public IP; if Proxied/Orange Cloud, set SSL/TLS to **`Full (Strict)`**).
+3. **Real Email in `traefik.yml`:** Replace `your-email@example.com` in [`traefik.yml`](./traefik.yml) and run `chmod 600 acme.json`.
 
 **1. Prepare the Environment & Permissions**
 ```bash

@@ -74,6 +74,10 @@ http:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **100% Local Lab (No domain needed).**
+- **Docker & Docker Compose v2** running, **`curl`**, and host ports **`80`** & **`8080`** free.
+
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env

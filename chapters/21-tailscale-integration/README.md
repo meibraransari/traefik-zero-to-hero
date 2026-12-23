@@ -69,6 +69,11 @@ labels:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **Tailscale Running on Host:** Linux host with Tailscale installed and running so `/var/run/tailscale/tailscaled.sock` exists.
+- **Tailscale Admin Console:** Enable both **MagicDNS** and **HTTPS Certificates** for your Tailnet, and replace `machine-name.ts.net` in [`traefik-tailscale-docker-compose.yml`](./traefik-tailscale-docker-compose.yml).
+- **Docker & Docker Compose v2** and free host ports **`80`**, **`443`**, **`8080`**.
+
 **1. Prepare & Start the Stack**
 *(Ensure Tailscale is running on your Linux host, `/var/run/tailscale/tailscaled.sock` exists, and MagicDNS + HTTPS Certificates are enabled in your Tailscale Admin Console. Replace `machine-name.ts.net` with your Tailnet MagicDNS name.)*
 ```bash

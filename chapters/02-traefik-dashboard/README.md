@@ -103,6 +103,11 @@ In the Dashboard, every Router, Middleware, and Service ends with an `@provider`
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **100% Local Lab (No domain needed).**
+- **Docker & Docker Compose v2** running, `traefik_net` created, and any prior `traefik` container stopped.
+- Host ports **`80`** and **`8080`** free (and a web browser or `curl` to inspect `:8080/dashboard/`).
+
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env

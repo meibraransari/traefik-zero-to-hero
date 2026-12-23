@@ -61,6 +61,10 @@ Defined in [`03-ingress-nginx-migration.yaml`](./03-ingress-nginx-migration.yaml
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **Kubernetes Cluster & Tools:** A running Kubernetes/K3s cluster with both **`kubectl`** and **`helm` v3** installed.
+- **Gateway API CRDs:** Kubernetes Gateway API CRDs (`v1.0+`) installed in the cluster before applying `Gateway` and `HTTPRoute` manifests.
+
 **1. Install / Upgrade Traefik via Helm**
 ```bash
 helm repo add traefik https://traefik.github.io/charts

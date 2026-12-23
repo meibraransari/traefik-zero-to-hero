@@ -87,6 +87,11 @@ http:
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **100% Local Lab (No domain needed).**
+- **Docker & Docker Compose v2** running, with any previous `traefik` container stopped.
+- Host ports **`80`** and **`8080`** free (plus a local/LAN target IP or the built-in test backend container).
+
 **1. Prepare & Start the Stack**
 Edit [`dynamic_conf/my-external-app.yml`](./dynamic_conf/my-external-app.yml) to point to a real IP/port on your LAN (or Docker host), then run:
 ```bash

@@ -409,6 +409,10 @@ You can run Chapters **01–04, 06, 09–13, 15–20** on your laptop without ow
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+- **None for reading:** This chapter is conceptual—no containers are started here.
+- **Before starting Chapter 01:** Have **Docker & Docker Compose v2**, `curl`, and free host ports **`80`** and **`8080`**, or run `./scripts/prepare-labs.sh` (`scripts\prepare-labs.ps1` on Windows) once from the repo root.
+
 This chapter is purely theoretical to explain the architecture. However, to see Traefik in action, you can peek ahead to Chapter 01!
 
 **What to do next:**

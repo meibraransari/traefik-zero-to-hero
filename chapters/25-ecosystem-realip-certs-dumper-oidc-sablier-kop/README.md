@@ -141,6 +141,10 @@ Declare any of these popular community plugins in `traefik.yml` under `experimen
 
 ## 🚀 Demo Time: Test Trusted Real-IP Preservation Locally
 
+### Prerequisites (Before Starting)
+- **Core Real-IP Lab (`traefik-docker-compose.yml` + `apps-docker-compose.yml`):** 100% local—requires **Docker & Docker Compose v2**, **`curl`**, and free ports **`80`** & **`8080`**.
+- **Optional Companion Blueprints:** `sablier` requires internet on first start to pull `sablier-traefik-plugin`; `certs-dumper` requires a populated `acme.json` from Chapter 05/07; `traefik-kop` connects across two Docker hosts via Redis port `6379`.
+
 The core `traefik-docker-compose.yml` + `apps-docker-compose.yml` stack demonstrates how `forwardedHeaders.trustedIPs` lets an upstream CDN/proxy pass the real client IP cleanly to `ipAllowList` and `whoami`:
 
 **1. Start Traefik + `realip-demo` App**
