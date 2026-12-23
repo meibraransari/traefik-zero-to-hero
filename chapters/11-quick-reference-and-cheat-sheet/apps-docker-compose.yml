@@ -1,0 +1,27 @@
+name: ch11-apps
+
+services:
+  demo-app:
+    image: "traefik/whoami:latest"
+    container_name: "ch11-demo-app"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${DEFAULT_NETWORK:-traefik_net}"
+      - "traefik.http.routers.demo-app.entrypoints=web"
+      - "traefik.http.routers.demo-app.rule=Host(`app.${MY_DOMAIN:-example.com}`)"
+      - "traefik.http.routers.demo-app.middlewares=mw-security-headers@file,mw-compress@file,mw-retry@file"
+
+  strict-app:
+    image: "traefik/whoami:latest"
+    container_name: "ch11-strict-app"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${DEFAULT_NETWORK:-traefik_net}"
+      - "traefik.http.routers.demo-strict.entrypoints=web"
+      - "traefik.http.routers.demo-strict.rule=Host(`strict.${MY_DOMAIN:-example.com}`)"
+      - "traefik.http.routers.demo-strict.middlewares=mw-rate-limit-strict@file,mw-security-headers@file"
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK:-traefik_net}
+    external: true

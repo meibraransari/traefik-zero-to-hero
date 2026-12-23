@@ -48,10 +48,10 @@ traefik . http . routers . my-app . rule = Host(`app.com`)
 ## 🚀 Demo Time: Step-by-Step Practical
 
 ### Prerequisites (Before Starting)
-- **None to browse:** This chapter is a reference library & copy-paste template collection.
-- **When deploying the production template files:** Requires **Docker & Docker Compose v2**, `traefik_net`, `chmod 600 acme.json`, a domain DNS `A` record, and your real email address.
+- **For the Local Demo Stack below (100% offline, no domain needed):** Requires **Docker & Docker Compose v2**, **`curl`**, `traefik_net`, and free host ports **`80`** & **`8080`**.
+- **When copying the Production Templates (`traefik-production-template.yml` + `docker-compose.template.yml`) to a real server:** Requires a domain DNS `A` record, open ports `80`/`443`, `chmod 600 acme.json`, Cloudflare DNS token, and your real email address.
 
-> ⚠️ **Don't Forget When Copying Templates — Update Domain Name & Email:**
+> ⚠️ **Don't Forget When Deploying Production Templates — Update Domain Name & Email:**
 > 1. **Domain Name in `.env`:** Set `MY_DOMAIN=yourdomain.com`.
 > 2. **Email in [`traefik-production-template.yml`](./traefik-production-template.yml):** Replace `admin@example.com` with your real email:
 > ```yaml
@@ -61,15 +61,46 @@ traefik . http . routers . my-app . rule = Host(`app.com`)
 >       email: admin@example.com   # <-- Replace with your REAL email!
 > ```
 
-This chapter acts as a reference library. There is no stack to deploy here!
+**1. Start the Cheat-Sheet Library Demo Stack**
+This local lab mounts [`common-middlewares.yml`](./common-middlewares.yml) directly into Traefik and attaches its reusable `@file` middlewares (`mw-security-headers`, `mw-compress`, `mw-retry`, `mw-rate-limit-strict`) to two `whoami` apps:
+```bash
+cp -a .env.example .env
+docker network create traefik_net || true
+docker compose -f traefik-docker-compose.yml up -d
+docker compose -f apps-docker-compose.yml up -d
+```
 
-**What to do next:**
-Keep the `CHEAT_SHEET.md` open in a side panel whenever you are building a new `docker-compose.yml` file to quickly copy-paste labels and syntax.
-When copying `traefik-production-template.yml` and `docker-compose.template.yml` into a real project, remember to run:
+**2. Test Security Headers (`mw-security-headers@file`) & Compression (`mw-compress@file`)**
+```bash
+source .env
+curl -i -H "Host: app.${MY_DOMAIN}" -H "Accept-Encoding: br, gzip" http://127.0.0.1
+```
+**Output Expectation:** You will see `200 OK` along with the injected security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-XSS-Protection: 1; mode=block`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Strict-Transport-Security`).
+
+**3. Test Strict Rate Limiting (`mw-rate-limit-strict@file` — 5 req/s, burst 3)**
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" -H "Host: strict.${MY_DOMAIN}" "http://127.0.0.1/?[1-12]"
+```
+**Output Expectation:** The first ~3–5 requests return **`200`**, and the remaining requests immediately return **`429`** (`Too Many Requests`).
+
+**4. 🔍 Inspect All 7 Reusable Middlewares in Traefik Dashboard**
+Open **`http://127.0.0.1:8080/dashboard/`**:
+- Under **HTTP → Middlewares**, verify all 7 reusable middlewares from [`common-middlewares.yml`](./common-middlewares.yml) are loaded in **Green** (`mw-security-headers@file`, `mw-rate-limit-standard@file`, `mw-rate-limit-strict@file`, `mw-compress@file`, `mw-internal-only@file`, `mw-retry@file`, `mw-buffering@file`).
+- Under **HTTP → Routers**, click **`demo-app@docker`** and **`demo-strict@docker`** to inspect their attached `@file` middleware chains.
+
+**5. Teardown**
+```bash
+docker compose -f apps-docker-compose.yml down
+docker compose -f traefik-docker-compose.yml down
+```
+
+### Reusing the Production Templates on a Live VPS
+Keep [`CHEAT_SHEET.md`](./CHEAT_SHEET.md) open when writing a new `docker-compose.yml`. When copying [`traefik-production-template.yml`](./traefik-production-template.yml) and [`docker-compose.template.yml`](./docker-compose.template.yml) into a new production project, initialize:
 ```bash
 cp -a .env.example .env
 touch acme.json && chmod 600 acme.json
 mkdir -p dynamic_conf
+cp common-middlewares.yml dynamic_conf/
 docker network create traefik_net || true
 ```
 
@@ -78,9 +109,12 @@ docker network create traefik_net || true
 ## 📁 Included Offline Example Stacks
 
 - 📄 [`CHEAT_SHEET.md`](./CHEAT_SHEET.md) — Comprehensive offline label and syntax reference
+- 📄 [`traefik.yml`](./traefik.yml) — Local demo static config loading `common-middlewares.yml`
+- 🐳 [`traefik-docker-compose.yml`](./traefik-docker-compose.yml) & [`apps-docker-compose.yml`](./apps-docker-compose.yml) — Runnable offline demo testing the middleware library
 - 📄 [`traefik-production-template.yml`](./traefik-production-template.yml) — Production-ready `traefik.yml` boilerplate
-- 📄 [`common-middlewares.yml`](./common-middlewares.yml) — Reusable middlewares (security, compress, basicauth)
+- 📄 [`common-middlewares.yml`](./common-middlewares.yml) — Reusable middlewares (security, compress, rateLimit, retry, buffering)
 - 🐳 [`docker-compose.template.yml`](./docker-compose.template.yml) — Copy-paste template for new apps
+- 🔒 [`.env.example`](./.env.example)
 
 ---
 
