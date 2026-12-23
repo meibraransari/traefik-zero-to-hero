@@ -93,7 +93,7 @@ docker compose -f authelia-docker-compose.yml up -d
 **2. Test the VIP SSO Experience**
 Navigate to `https://whoami.yourdomain.com`. 
 Traefik will intercept the request and redirect you to the Authelia login portal (`https://auth.yourdomain.com`).
-Log in using Authelia credentials. Authelia will drop an SSO cookie in your browser and redirect you back to the secure app. You are now authenticated globally!
+Log in using Authelia credentials (**Username:** `alice`, **Password:** `YourStrongPassword` — whichever password you passed to `--password` above). Authelia will drop an SSO cookie in your browser and redirect you back to the secure app. You are now authenticated globally!
 
 **3. 🔍 Inspect in Traefik Dashboard**
 Open **`http://127.0.0.1:8080/dashboard/`**:

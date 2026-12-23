@@ -47,14 +47,14 @@ Middlewares are pieces of logic that modify a request before it hits your servic
 ## ⚙️ Configuration Setup
 
 ### Step 1 — Generate a Password Hash (Optional — Demo Hash Included)
-Traefik requires hashed passwords (`htpasswd`). The repo already includes a ready-to-use `users_credentials` file with **Username:** `admin` and **Password:** `password`. To create your own password hash:
+Traefik requires hashed passwords (`htpasswd`). The repo already includes a ready-to-use `users_credentials` file with **Username:** `admin` and **Password:** `password`. To regenerate or customize the file (change `'password'` for real deployments):
 ```bash
 # Using Apache htpasswd (Ubuntu/Debian)
 sudo apt install apache2-utils -y
-htpasswd -Bbn admin 'MySecretPassword123' > users_credentials
+htpasswd -Bbn admin 'password' > users_credentials
 
 # Or using Docker without installing anything locally:
-docker run --rm httpd:alpine htpasswd -nbB admin 'MySecretPassword123' > users_credentials
+docker run --rm httpd:alpine htpasswd -nbB admin 'password' > users_credentials
 ```
 
 ### Step 2 — Define BasicAuth Middleware & Execution Order ("Onion Model")

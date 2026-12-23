@@ -76,9 +76,11 @@ labels:
   - "traefik.http.middlewares.dashboard-auth.basicauth.usersfile=/users_credentials"
 ```
 
-Generate your own password file before deploying:
+Generate your own password file before deploying *(matches the pre-included `users_credentials` demo password `password` — change `'password'` to your own strong password on a live server)*:
 ```bash
-htpasswd -Bbn admin 'YourStrongPassword' > users_credentials
+htpasswd -Bbn admin 'password' > users_credentials
+# Or using Docker without installing apache2-utils:
+docker run --rm httpd:alpine htpasswd -Bbn admin 'password' > users_credentials
 ```
 
 > ⚠️ **Important URL & Path Notes:**
@@ -102,10 +104,22 @@ htpasswd -Bbn admin 'YourStrongPassword' > users_credentials
 
 ## 🚀 Demo Time: Step-by-Step Practical
 
+### Prerequisites (Before Starting)
+1. **Add a Wildcard `A` Record in Cloudflare DNS:**
+   - Traefik's `dnsChallenge` (`provider: cloudflare`) only creates a **temporary `_acme-challenge` TXT record** for Let's Encrypt validation—it does **not** automatically create `A` or `CNAME` records (`traefik.yourdomain.com`, `whoami.yourdomain.com`, etc.).
+   - In **Cloudflare Dashboard → Your Domain → DNS → Records → Add record**, create:
+     - **Type:** `A`
+     - **Name:** `*` *(covers `traefik`, `whoami`, `nginx`, `portainer`, and any subdomain automatically)*
+     - **IPv4 address:** `<YOUR_VPS_PUBLIC_IP>` *(run `curl -4 ifconfig.me` on your server to check it)*
+     - **Proxy status:** **DNS Only (Grey Cloud)** or **Proxied (Orange Cloud)** *(if Proxied, set **Cloudflare SSL/TLS → Overview** to **`Full (Strict)`**).*
+2. **Update `.env` and `traefik.yml`:**
+   - Set `MY_DOMAIN` and `CF_DNS_API_TOKEN` (`Zone:Read` + `DNS:Edit`) in `.env`.
+   - Replace `your-email@example.com` in [`traefik.yml`](./traefik.yml) with your real email address (Let's Encrypt rejects `@example.com`).
+
 **1. Prepare & Start the Production Stack**
 ```bash
 cp -a .env.example .env
-# Edit .env with MY_DOMAIN and CF_DNS_API_TOKEN, and set your email in traefik.yml
+# Edit .env with MY_DOMAIN and CF_DNS_API_TOKEN, and set your real email in traefik.yml
 chmod 600 acme.json
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
@@ -113,7 +127,7 @@ docker compose -f docker-compose.apps.yml up -d
 ```
 
 **2. 🔍 Inspect in the Secured Traefik Dashboard**
-Navigate to `https://traefik.yourdomain.com/dashboard/` (note port `8080` is intentionally closed in production!). Log in with BasicAuth (**Username:** `admin`, **Password:** `password`, or your generated `users_credentials`).
+Navigate to `https://traefik.yourdomain.com/dashboard/` (note port `8080` is intentionally closed in production!). Log in with BasicAuth (**Username:** `admin`, **Password:** `password`, or the password you generated in `users_credentials`).
 Inside the Dashboard, verify:
 - **HTTP → Routers:** `dashboard@docker` (pointing to `api@internal` with `dashboard-auth@docker`), `whoami@docker`, `nginx@docker`, and `portainer@docker` are all **Green** with TLS enabled.
 - **Certificates:** Your wildcard certificate (`*.yourdomain.com`) is active.
