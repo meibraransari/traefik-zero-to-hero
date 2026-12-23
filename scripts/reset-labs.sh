@@ -6,7 +6,7 @@ CONTAINERS=(
   traefik traefik-debug traefik-tailscale socket-proxy
   whoami nginx apache portainer
   api-users api-orders api-service backend-app
-  broken-red-router broken-502-app ch11-demo-app ch11-strict-app
+  broken-red-router broken-502-app broken-404-app broken-504-app ch11-demo-app ch11-strict-app
   postgres redis prometheus jaeger grafana
   authelia protected-whoami secure-app crowdsec whoami-target
   app-brotli app-v1 app-v2 app-api app-web tap-collector

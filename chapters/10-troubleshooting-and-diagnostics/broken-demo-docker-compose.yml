@@ -1,7 +1,7 @@
 name: ch10-broken-demo
 
 services:
-  # Bug 1: References a non-existent middleware -> turns RED in the Dashboard & Traefik logs!
+  # Bug 1: References a non-existent middleware -> turns RED in Dashboard & /api/http/routers!
   broken-red-router:
     image: "traefik/whoami"
     container_name: "broken-red-router"
@@ -21,7 +21,28 @@ services:
       - "traefik.http.routers.broken-502.rule=Host(`badport.example.com`)"
       - "traefik.http.services.broken-502.loadbalancer.server.port=9999"
 
+  # Bug 3: Missing traefik.enable=true (with exposedByDefault: false) -> returns 404 Not Found!
+  broken-404-app:
+    image: "traefik/whoami"
+    container_name: "broken-404-app"
+    labels:
+      - "traefik.http.routers.broken-404.entrypoints=web"
+      - "traefik.http.routers.broken-404.rule=Host(`missing.example.com`)"
+
+  # Bug 4: Attached ONLY to isolated_net (not traefik_net) -> Traefik can't reach IP (504/502)!
+  broken-504-app:
+    image: "traefik/whoami"
+    container_name: "broken-504-app"
+    networks:
+      - isolated_net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.broken-504.entrypoints=web"
+      - "traefik.http.routers.broken-504.rule=Host(`isolated.example.com`)"
+
 networks:
   default:
     name: ${DEFAULT_NETWORK:-traefik_net}
     external: true
+  isolated_net:
+    driver: bridge
