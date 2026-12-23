@@ -116,13 +116,13 @@ docker compose -f ratelimit-app-docker-compose.yml up -d
 ```
 
 **2. Test the Rate Limiter**
-Bombard the HTTPS app with requests in a loop (the router in `ratelimit-app-docker-compose.yml` uses `api.$MY_DOMAIN` on `websecure`, with average 20 req/s and burst 10):
+Bombard the HTTPS app rapidly (the router in `ratelimit-app-docker-compose.yml` uses `api.$MY_DOMAIN` on `websecure`, with `average: 5` req/s and `burst: 5`). Using `curl` URL globbing (`?[1-20]`) reuses a single TLS connection so all 20 requests fire in under a second *(replace `api.example.com` if you changed `MY_DOMAIN` in `.env`)*:
 ```bash
-for i in {1..40}; do
-  curl -sk -o /dev/null -w "%{http_code}\n" --resolve "api.example.com:443:127.0.0.1" https://api.example.com:443
-done
+curl -sk -o /dev/null -w "%{http_code}\n" --resolve "api.example.com:443:127.0.0.1" "https://api.example.com:443/?[1-20]"
 ```
-**Output Expectation:** The first ~10-20 requests will return `200`. Immediately after bursting past the limit, Traefik will return `429` (`Too Many Requests`), proving your rate-limiting shield is active!
+*(Why not a slow sequential `for` loop? Each separate `curl -sk` command spends ~40–60ms doing a brand-new TLS handshake, which can arrive slower than Traefik refills tokens if `average` is high! Parallel `xargs -P 15` or `curl` `?[1-20]` connection reuse avoids handshake delay.)*
+
+**Output Expectation:** The first ~5–8 requests will return `200`. Immediately after bursting past the limit, Traefik will return `429` (`Too Many Requests`), proving your rate-limiting shield is active!
 
 **3. 🔍 Inspect in Traefik Dashboard**
 Open **`http://127.0.0.1:8080/dashboard/`**:

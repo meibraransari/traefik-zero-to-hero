@@ -10,9 +10,10 @@ services:
       - "traefik.http.routers.api-service.rule=Host(`api.$MY_DOMAIN`)"
       - "traefik.http.routers.api-service.tls.certresolver=lets-encr"
       - "traefik.http.routers.api-service.middlewares=api-ratelimit,sec-headers"
-      # Inline Rate Limit Middleware
-      - "traefik.http.middlewares.api-ratelimit.ratelimit.average=20"
-      - "traefik.http.middlewares.api-ratelimit.ratelimit.burst=10"
+      # Inline Rate Limit Middleware (5 req/s average, burst 5 so sequential curl tests trigger 429 easily)
+      - "traefik.http.middlewares.api-ratelimit.ratelimit.average=5"
+      - "traefik.http.middlewares.api-ratelimit.ratelimit.period=1s"
+      - "traefik.http.middlewares.api-ratelimit.ratelimit.burst=5"
       # Inline Security Headers
       - "traefik.http.middlewares.sec-headers.headers.stsSeconds=31536000"
       - "traefik.http.middlewares.sec-headers.headers.browserXssFilter=true"
