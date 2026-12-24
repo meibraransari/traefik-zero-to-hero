@@ -48,6 +48,7 @@ jobs:
           print(f'Verified {len(md_files)} markdown files and all chapter diagrams.')
           EOF
           python3 -m py_compile chapters/10-troubleshooting-and-diagnostics/diag-inspect-acme.py
+          bash -n scripts/prepare-labs.sh scripts/verify-lab.sh scripts/set-env.sh
 
       - name: Validate all Docker Compose configurations
         run: |

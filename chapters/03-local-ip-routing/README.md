@@ -92,20 +92,27 @@ http:
 - **Docker & Docker Compose v2** running, with any previous `traefik` container stopped.
 - Host ports **`80`** and **`8080`** free (plus a local/LAN target IP or the built-in test backend container).
 
-**1. Prepare & Start the Stack**
-Edit [`dynamic_conf/my-external-app.yml`](./dynamic_conf/my-external-app.yml) to point to a real IP/port on your LAN (or Docker host), then run:
+**1. Configure `.env`, Sync YAML & Start the Stack**
+> 💡 **No manual YAML editing needed:** [`dynamic_conf/my-external-app.yml`](./dynamic_conf/my-external-app.yml) does not expand `.env` natively. Set **`EXTERNAL_BACKEND_URL`** (and optionally `MY_DOMAIN`) in `.env`, and [`set-env.sh`](../../scripts/set-env.sh) updates `dynamic_conf/my-external-app.yml` for you automatically!
+
 ```bash
 cp -a .env.example .env
+# Edit .env and set EXTERNAL_BACKEND_URL=http://<YOUR_LAN_IP>:<PORT> (plus MY_DOMAIN if needed)
+
+# Sync .env values into dynamic_conf/my-external-app.yml:
+../../scripts/set-env.sh         # Windows PowerShell: ..\..\scripts\set-env.ps1
+
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 ```
 
 **2. Test the Routing & 🔍 Inspect in Traefik Dashboard**
-Run the following curl command:
+Run the following curl command matching `MY_DOMAIN` in `.env`:
 ```bash
-curl -H "Host: router.example.com" http://127.0.0.1
+source .env
+curl -H "Host: router.${MY_DOMAIN}" http://127.0.0.1
 ```
-*(If `192.168.1.50:80` is unreachable on your network, Traefik will return `502 Bad Gateway` / `504 Gateway Timeout`.)*
+*(If your configured `EXTERNAL_BACKEND_URL` is unreachable on your network, Traefik will return `502 Bad Gateway` / `504 Gateway Timeout`.)*
 
 Open **`http://127.0.0.1:8080/dashboard/`**:
 - Under **Overview → Providers**, verify **File** is active alongside **Docker**.

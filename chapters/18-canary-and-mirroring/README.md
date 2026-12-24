@@ -81,21 +81,24 @@ http:
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env
+# Optional: change MY_DOMAIN in .env, then sync dynamic-canary.yml & dynamic-mirror.yml automatically:
+../../scripts/set-env.sh         # Windows PowerShell: ..\..\scripts\set-env.ps1
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 docker compose -f canary-docker-compose.yml up -d
 ```
 
 **2. Test Canary Traffic Splitting (and Optional Mirroring)**
-*(Note: [`dynamic-canary.yml`](./dynamic-canary.yml) and [`dynamic-mirror.yml`](./dynamic-mirror.yml) are File Provider YAMLs using literal `app.example.com` and `mirror.example.com`—Traefik YAML files do not expand `.env` variables.)*
+*(Note: Traefik File Provider YAMLs do not expand `.env` natively, so [`set-env.sh`](../../scripts/set-env.sh) syncs `Host(...)` inside [`dynamic-canary.yml`](./dynamic-canary.yml) and [`dynamic-mirror.yml`](./dynamic-mirror.yml) from `MY_DOMAIN` in `.env`.)*
 
-Spam 10 `curl` requests to `app.example.com`:
+Spam 10 `curl` requests matching `MY_DOMAIN`:
 ```bash
-for i in {1..10}; do curl -s -H "Host: app.example.com" http://127.0.0.1 | grep Hostname; done
+source .env
+for i in {1..10}; do curl -s -H "Host: app.${MY_DOMAIN}" http://127.0.0.1 | grep Hostname; done
 ```
 **Output Expectation:** Because weights are 9 (`app-v1`) and 1 (`app-v2`), roughly 90% of responses come from `app-v1` and 10% from `app-v2`!
 
-*(To test **Traffic Mirroring**, uncomment `./dynamic-mirror.yml` in `traefik-docker-compose.yml`, restart Traefik, run `docker logs -f app-v2`, and curl `Host: mirror.example.com`—users always receive `app-v1`'s response while ~10% of requests silently appear in `app-v2`'s logs!)*
+*(To test **Traffic Mirroring**, uncomment `./dynamic-mirror.yml` in `traefik-docker-compose.yml`, restart Traefik, run `docker logs -f app-v2`, and curl `Host: mirror.${MY_DOMAIN}`—users always receive `app-v1`'s response while ~10% of requests silently appear in `app-v2`'s logs!)*
 
 > 💡 **New in Traefik v3.8:** Need to duplicate both requests *and* responses to an audit/analytics service? Check out the new `tap` middleware in [Chapter 19](../19-v38-multilayer-routing-tap-and-wasm/README.md)!
 

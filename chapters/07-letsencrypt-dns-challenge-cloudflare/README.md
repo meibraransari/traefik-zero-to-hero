@@ -79,26 +79,19 @@ labels:
 ### Prerequisites (Before Starting)
 1. **Cloudflare Domain & Scoped Token:** A registered domain managed by Cloudflare DNS and an API Token with **`Zone:Read`** + **`Zone:DNS:Edit`** permissions.
 2. **Cloudflare DNS Wildcard `A` Record:** `dnsChallenge` only creates a temporary `_acme-challenge` TXT record—you must add a DNS record in Cloudflare (**Type:** `A`, **Name:** `*`, **IPv4:** your VPS public IP; if Proxied/Orange Cloud, set SSL/TLS to **`Full (Strict)`**).
-3. **Real Email in `traefik.yml`:** Replace `your-email@example.com` in [`traefik.yml`](./traefik.yml) and run `chmod 600 acme.json`.
+3. **Update `.env` & Sync `traefik.yml`:** Set `MY_DOMAIN`, `ACME_EMAIL`, and `CF_DNS_API_TOKEN` in `.env`, then run `../../scripts/set-env.sh` and `chmod 600 acme.json`.
 
-> ⚠️ **Don't Forget — Update Domain Name & Email Before Starting:**
-> 1. **Domain Name in `.env`:** Change `MY_DOMAIN=example.com` to your real domain (and set Cloudflare credentials if using DNS-01).
-> 2. **Email in [`traefik.yml`](./traefik.yml):** Let's Encrypt rejects `@example.com` — update `email`:
-> ```yaml
-> certificatesResolvers:
->   lets-encr:
->     acme:
->       email: your-email@example.com   # <-- Replace with your REAL email!
-> ```
+> 💡 **Automated Config Sync (No Manual Editing of [`traefik.yml`](./traefik.yml) Needed):**
+> Traefik static YAML files cannot read `.env` variables natively, so edit **only `.env`** (`MY_DOMAIN`, `ACME_EMAIL`, `CF_DNS_API_TOKEN`) and run `../../scripts/set-env.sh` (`..\..\scripts\set-env.ps1` on Windows)—it updates `email:` inside [`traefik.yml`](./traefik.yml) automatically!
 
 **1. Prepare the Environment & Permissions**
 ```bash
 cp -a .env.example .env
-# Edit .env with MY_DOMAIN and CF_DNS_API_TOKEN
+# Edit .env with MY_DOMAIN, ACME_EMAIL, and CF_DNS_API_TOKEN
+../../scripts/set-env.sh         # Windows PowerShell: ..\..\scripts\set-env.ps1
 chmod 600 acme.json
 docker network create traefik_net || true
 ```
-Edit [`traefik.yml`](./traefik.yml) and replace `your-email@example.com` with your real email address.
 
 **2. Start the Stack**
 ```bash

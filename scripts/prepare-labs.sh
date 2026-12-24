@@ -60,3 +60,4 @@ find "$REPO_ROOT" -maxdepth 3 -name "*.sh" -exec chmod +x {} +
 
 echo ""
 echo "Lab environment ready! Start with Chapter 00 -> chapters/00-what-is-traefik/README.md"
+echo "Tip: Edit ONLY .env in any chapter, then run ../../scripts/set-env.sh to sync traefik.yml & dynamic configs."

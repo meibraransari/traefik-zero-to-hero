@@ -88,6 +88,8 @@ Many Traefik repos on GitHub configure static settings using Docker Compose `com
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env
+# Optional: change MY_DOMAIN in .env, then sync dynamic-web-middlewares.yml automatically:
+../../scripts/set-env.sh         # Windows PowerShell: ..\..\scripts\set-env.ps1
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 docker compose -f apps-docker-compose.yml up -d

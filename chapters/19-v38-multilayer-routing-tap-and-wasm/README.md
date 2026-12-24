@@ -105,15 +105,18 @@ experimental:
 **1. Prepare & Start the Stack**
 ```bash
 cp -a .env.example .env
+# Optional: change MY_DOMAIN in .env, then sync dynamic-v38-features.yml automatically:
+../../scripts/set-env.sh         # Windows PowerShell: ..\..\scripts\set-env.ps1
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 ```
 
 **2. Test Multi-Layer Routing, Service Middleware & Tap**
-*(Note: [`dynamic-v38-features.yml`](./dynamic-v38-features.yml) defines literal `Host(\`v38.example.com\`)` directly in the File Provider YAML.)*
+*(Note: [`set-env.sh`](../../scripts/set-env.sh) syncs `Host(\`v38.<MY_DOMAIN>\`)` inside [`dynamic-v38-features.yml`](./dynamic-v38-features.yml) from your `.env` automatically.)*
 ```bash
-curl -s -H "Host: v38.example.com" http://127.0.0.1/api
-curl -s -H "Host: v38.example.com" http://127.0.0.1/
+source .env
+curl -s -H "Host: v38.${MY_DOMAIN}" http://127.0.0.1/api
+curl -s -H "Host: v38.${MY_DOMAIN}" http://127.0.0.1/
 docker logs --tail 25 tap-collector
 ```
 **Output Expectation:**

@@ -148,18 +148,14 @@ curl -s http://127.0.0.1:8080/api/rawdata | python3 -m json.tool
 - **Docker & Docker Compose v2**, **`curl`**, and **`python3`** (used by `diag-inspect-acme.py`).
 - Host ports **`80`**, **`443`**, and **`8080`** free, and `chmod 600 acme.json`.
 
-> ⚠️ **If Testing Real Staging ACME in [`traefik-debug.yml`](./traefik-debug.yml):**
-> Update `MY_DOMAIN` in `.env` and replace `test@example.com` with your real email if testing staging issuance:
-> ```yaml
-> certificatesResolvers:
->   lets-encr-staging:
->     acme:
->       email: test@example.com   # <-- Replace with your real email when testing ACME
-> ```
+> 💡 **Automated Config Sync (When Testing Staging ACME):**
+> Traefik static YAML files do not expand `.env` variables directly. If testing staging ACME with [`traefik-debug.yml`](./traefik-debug.yml), set `MY_DOMAIN` and `ACME_EMAIL` in `.env` and run `../../scripts/set-env.sh` (`..\..\scripts\set-env.ps1` on Windows)—it updates `email:` inside [`traefik-debug.yml`](./traefik-debug.yml) automatically!
 
 **1. Prepare & Start the Debug Stack + 4 Intentional Bugs**
 ```bash
 cp -a .env.example .env
+# Optional if testing staging ACME: edit MY_DOMAIN & ACME_EMAIL in .env, then run:
+../../scripts/set-env.sh         # Windows PowerShell: ..\..\scripts\set-env.ps1
 chmod 600 acme.json
 docker network create traefik_net || true
 docker compose -f traefik-debug-docker-compose.yml up -d

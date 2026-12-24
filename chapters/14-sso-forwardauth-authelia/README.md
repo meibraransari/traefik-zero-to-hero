@@ -83,32 +83,26 @@ labels:
 - **Host Ports Free:** **`80`**, **`443`**, and **`8080`** free.
 - **2FA App on Phone (for `two_factor` policy):** Install **Google Authenticator**, **Microsoft Authenticator**, or **Authy** (or temporarily switch `policy: two_factor` → `policy: one_factor` in [`authelia-configuration.yml`](./authelia-configuration.yml) for password-only SSO).
 
-> ⚠️ **Don't Forget — Update Domain Name, Email & Authelia Config Before Starting:**
-> 1. **`.env`:** Set `MY_DOMAIN=yourdomain.com`.
-> 2. **[`traefik.yml`](./traefik.yml):** Replace `your-email@example.com` with your real email:
-> ```yaml
-> certificatesResolvers:
->   lets-encr:
->     acme:
->       email: your-email@example.com   # <-- Replace with your REAL email!
-> ```
-> 3. **[`authelia-configuration.yml`](./authelia-configuration.yml):** Replace **all 4 occurrences of `example.com`** with your real domain:
->    - `access_control.rules[0].domain`: `"whoami.yourdomain.com"`
->    - `session.cookies[0].domain`: `'yourdomain.com'`
->    - `session.cookies[0].authelia_url`: `'https://auth.yourdomain.com'`
->    - `session.cookies[0].default_redirection_url`: `'https://whoami.yourdomain.com'`
-> 4. **[`users_database.yml`](./users_database.yml):** Paste a real Argon2id hash generated in Step 1 below (Authelia will reject the placeholder text!).
+> 💡 **Automated Config Sync (No Manual Editing of `traefik.yml`, `authelia-configuration.yml`, or `users_database.yml` Needed!):**
+> Edit **only `.env`**:
+> - `MY_DOMAIN=yourdomain.com`
+> - `ACME_EMAIL=you@yourdomain.com`
+> - `AUTHELIA_USER_EMAIL=you@yourdomain.com` *(where Authelia logs the 2FA verification link)*
+> - `AUTHELIA_PASSWORD_HASH='$argon2id$...'` *(wrap in single quotes `'...'` so `$` characters are preserved literally!)*
+>
+> Then run `../../scripts/set-env.sh` (`..\..\scripts\set-env.ps1` on Windows)—it automatically updates `email:` in [`traefik.yml`](./traefik.yml), all 4 domain/URL values + random `jwt_secret`/`secret`/`encryption_key` in [`authelia-configuration.yml`](./authelia-configuration.yml), and your user email & password hash in [`users_database.yml`](./users_database.yml)!
 
-**1. Generate Password Hash & Start the Stack**
+**1. Generate Password Hash, Sync Configs & Start the Stack**
 ```bash
 cp -a .env.example .env
-# 1) Edit .env (set MY_DOMAIN=yourdomain.com)
-# 2) Edit traefik.yml (replace your-email@example.com)
-# 3) Edit authelia-configuration.yml (replace all 4 "example.com" values with your domain)
-chmod 600 acme.json
 
-# 4) Generate an Argon2id password hash and paste the "$argon2id$..." output into users_database.yml:
+# 1) Generate an Argon2id hash for your test password:
 docker run --rm authelia/authelia:latest authelia crypto hash generate argon2 --password 'YourStrongPassword'
+
+# 2) Edit .env and set MY_DOMAIN, ACME_EMAIL, AUTHELIA_USER_EMAIL, and AUTHELIA_PASSWORD_HASH='<paste_digest_in_single_quotes>'
+# 3) Apply .env across traefik.yml, authelia-configuration.yml, and users_database.yml automatically:
+../../scripts/set-env.sh         # Windows PowerShell: ..\..\scripts\set-env.ps1
+chmod 600 acme.json
 
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d

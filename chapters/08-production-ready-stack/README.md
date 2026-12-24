@@ -112,24 +112,18 @@ docker run --rm httpd:alpine htpasswd -Bbn admin 'password' > users_credentials
      - **Name:** `*` *(covers `traefik`, `whoami`, `nginx`, `portainer`, and any subdomain automatically)*
      - **IPv4 address:** `<YOUR_VPS_PUBLIC_IP>` *(run `curl -4 ifconfig.me` on your server to check it)*
      - **Proxy status:** **DNS Only (Grey Cloud)** or **Proxied (Orange Cloud)** *(if Proxied, set **Cloudflare SSL/TLS → Overview** to **`Full (Strict)`**).*
-2. **Update `.env` and `traefik.yml`:**
-   - Set `MY_DOMAIN` and `CF_DNS_API_TOKEN` (`Zone:Read` + `DNS:Edit`) in `.env`.
-   - Replace `your-email@example.com` in [`traefik.yml`](./traefik.yml) with your real email address (Let's Encrypt rejects `@example.com`).
+2. **Update `.env` & Run `set-env`:**
+   - Set `MY_DOMAIN`, `ACME_EMAIL`, and `CF_DNS_API_TOKEN` (`Zone:Read` + `DNS:Edit`) in `.env`.
+   - Run `../../scripts/set-env.sh` (`..\..\scripts\set-env.ps1` on Windows) so `ACME_EMAIL` is automatically written into [`traefik.yml`](./traefik.yml).
 
-> ⚠️ **Don't Forget — Update Domain Name & Email Before Starting:**
-> 1. **Domain Name in `.env`:** Change `MY_DOMAIN=example.com` to your real domain (and set Cloudflare credentials if using DNS-01).
-> 2. **Email in [`traefik.yml`](./traefik.yml):** Let's Encrypt rejects `@example.com` — update `email`:
-> ```yaml
-> certificatesResolvers:
->   lets-encr:
->     acme:
->       email: your-email@example.com   # <-- Replace with your REAL email!
-> ```
+> 💡 **Automated Config Sync (No Manual Editing of [`traefik.yml`](./traefik.yml) Needed):**
+> Traefik's static [`traefik.yml`](./traefik.yml) cannot read `.env` variables directly. Just keep your real domain and email in `.env` (`MY_DOMAIN` + `ACME_EMAIL`) and let [`set-env.sh`](../../scripts/set-env.sh) sync `traefik.yml` for you!
 
 **1. Prepare & Start the Production Stack**
 ```bash
 cp -a .env.example .env
-# Edit .env with MY_DOMAIN and CF_DNS_API_TOKEN, and set your real email in traefik.yml
+# Edit .env with MY_DOMAIN, ACME_EMAIL, and CF_DNS_API_TOKEN
+../../scripts/set-env.sh         # Windows PowerShell: ..\..\scripts\set-env.ps1
 chmod 600 acme.json
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d

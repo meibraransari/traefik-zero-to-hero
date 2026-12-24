@@ -51,20 +51,14 @@ traefik . http . routers . my-app . rule = Host(`app.com`)
 - **For the Local Demo Stack below (100% offline, no domain needed):** Requires **Docker & Docker Compose v2**, **`curl`**, `traefik_net`, and free host ports **`80`** & **`8080`**.
 - **When copying the Production Templates (`traefik-production-template.yml` + `docker-compose.template.yml`) to a real server:** Requires a domain DNS `A` record, open ports `80`/`443`, `chmod 600 acme.json`, Cloudflare DNS token, and your real email address.
 
-> ⚠️ **Don't Forget When Deploying Production Templates — Update Domain Name & Email:**
-> 1. **Domain Name in `.env`:** Set `MY_DOMAIN=yourdomain.com`.
-> 2. **Email in [`traefik-production-template.yml`](./traefik-production-template.yml):** Replace `admin@example.com` with your real email:
-> ```yaml
-> certificatesResolvers:
->   lets-encr:
->     acme:
->       email: admin@example.com   # <-- Replace with your REAL email!
-> ```
+> 💡 **Automated Config Sync When Deploying Production Templates:**
+> Edit **only `.env`** (`MY_DOMAIN` and `ACME_EMAIL`) and run `../../scripts/set-env.sh` (`..\..\scripts\set-env.ps1` on Windows)—it automatically writes `ACME_EMAIL` into [`traefik-production-template.yml`](./traefik-production-template.yml) without manual YAML editing!
 
 **1. Start the Cheat-Sheet Library Demo Stack**
 This local lab mounts [`common-middlewares.yml`](./common-middlewares.yml) directly into Traefik and attaches its reusable `@file` middlewares (`mw-security-headers`, `mw-compress`, `mw-retry`, `mw-rate-limit-strict`) to two `whoami` apps:
 ```bash
 cp -a .env.example .env
+../../scripts/set-env.sh         # Windows PowerShell: ..\..\scripts\set-env.ps1
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 docker compose -f apps-docker-compose.yml up -d
@@ -98,6 +92,8 @@ docker compose -f traefik-docker-compose.yml down
 Keep [`CHEAT_SHEET.md`](./CHEAT_SHEET.md) open when writing a new `docker-compose.yml`. When copying [`traefik-production-template.yml`](./traefik-production-template.yml) and [`docker-compose.template.yml`](./docker-compose.template.yml) into a new production project, initialize:
 ```bash
 cp -a .env.example .env
+# Set MY_DOMAIN & ACME_EMAIL in .env, then sync traefik-production-template.yml:
+../../scripts/set-env.sh         # Windows PowerShell: ..\..\scripts\set-env.ps1
 touch acme.json && chmod 600 acme.json
 mkdir -p dynamic_conf
 cp common-middlewares.yml dynamic_conf/

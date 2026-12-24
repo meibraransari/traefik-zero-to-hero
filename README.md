@@ -101,6 +101,12 @@ cd traefik-zero-to-hero
 ./scripts/prepare-labs.sh        # Linux / macOS
 # .\scripts\prepare-labs.ps1     # Windows PowerShell
 
+# Golden Lab Rule — Edit ONLY .env, then sync all YAML configs automatically (no manual YAML editing needed!):
+#   Traefik static/dynamic YAML files (traefik.yml, dynamic*.yml) do NOT expand .env variables on their own.
+#   Inside any chapter folder, edit .env and run:
+# ../../scripts/set-env.sh         # Linux / macOS  (or ./scripts/set-env.sh from repo root for all chapters)
+# ..\..\scripts\set-env.ps1      # Windows PowerShell
+
 # Verify any running lab & inspect broken routers in one command:
 # ./scripts/verify-lab.sh whoami.example.com
 # .\scripts\verify-lab.ps1 -HostHeader whoami.example.com

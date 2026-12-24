@@ -52,3 +52,4 @@ Write-Host "   Total .env files created: $createdEnv"
 
 Write-Host ""
 Write-Host "Lab environment ready! Start with Chapter 00 -> chapters/00-what-is-traefik/README.md"
+Write-Host "Tip: Edit ONLY .env in any chapter, then run ..\..\scripts\set-env.ps1 to sync traefik.yml & dynamic configs."

@@ -107,21 +107,24 @@ http:
 **1. Prepare & Start the Hardened Stack**
 ```bash
 cp -a .env.example .env
+# Optional: change MY_DOMAIN in .env, then sync dynamic-resilience.yml automatically:
+../../scripts/set-env.sh         # Windows PowerShell: ..\..\scripts\set-env.ps1
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 ```
 
 **2. Test Live Failover**
-*(Note: This local lab runs `socket-proxy`, `failover`, `circuitBreaker`, and status `retry` cleanly offline; the SPIFFE block above is a reference config for clusters running a SPIRE server.)*
+*(Note: This local lab runs `socket-proxy`, `failover`, `circuitBreaker`, and status `retry` cleanly offline; [`set-env.sh`](../../scripts/set-env.sh) syncs `resilient.<MY_DOMAIN>` in [`dynamic-resilience.yml`](./dynamic-resilience.yml) from `.env`. The SPIFFE block above is a reference config for clusters running a SPIRE server.)*
 
 Send a request (it hits `primary-app` and returns `X-Backend-Tier: primary`):
 ```bash
-curl -s -H "Host: resilient.example.com" http://127.0.0.1 | grep -E "Hostname:|X-Backend-Tier:"
+source .env
+curl -s -H "Host: resilient.${MY_DOMAIN}" http://127.0.0.1 | grep -E "Hostname:|X-Backend-Tier:"
 ```
 Now stop `primary-app` and immediately re-run the same command:
 ```bash
 docker stop primary-app
-curl -s -H "Host: resilient.example.com" http://127.0.0.1 | grep -E "Hostname:|X-Backend-Tier:"
+curl -s -H "Host: resilient.${MY_DOMAIN}" http://127.0.0.1 | grep -E "Hostname:|X-Backend-Tier:"
 ```
 **Output Expectation:** Traefik's health check detects `primary-app` is down and automatically serves traffic from `backup-app` (`X-Backend-Tier: fallback`) with zero manual intervention!
 
@@ -135,7 +138,8 @@ Open **`http://127.0.0.1:8080/dashboard/`**:
 # Optional: bring primary-app back and watch Traefik fail back to X-Backend-Tier: primary (~5s)
 docker start primary-app
 sleep 6
-curl -s -H "Host: resilient.example.com" http://127.0.0.1 | grep -E "Hostname:|X-Backend-Tier:"
+source .env
+curl -s -H "Host: resilient.${MY_DOMAIN}" http://127.0.0.1 | grep -E "Hostname:|X-Backend-Tier:"
 
 docker compose -f traefik-docker-compose.yml down
 ```

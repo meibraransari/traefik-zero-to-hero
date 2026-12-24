@@ -86,9 +86,9 @@ labels:
 ### Prerequisites (Before Starting)
 - **Internet Access at Startup:** Required on first boot so Traefik can download `crowdsec-bouncer-traefik-plugin` (`v1.8.4`) from the Plugin Catalog / GitHub.
 - **Docker & Docker Compose v2**, **`curl`**, and host ports **`80`**, **`443`**, **`8080`** free.
-- Remember to generate your CrowdSec LAPI key (`docker exec crowdsec cscli bouncers add traefik-bouncer`) and paste it into `dynamic-crowdsec.yml` before starting Traefik.
+- Remember to generate your CrowdSec LAPI key (`docker exec crowdsec cscli bouncers add traefik-bouncer`), put it into **`CROWDSEC_LAPI_KEY`** in `.env`, and run `../../scripts/set-env.sh` (`..\..\scripts\set-env.ps1` on Windows) before starting Traefik.
 
-**1. Prepare & Start CrowdSec + Generate LAPI Key + Start Traefik**
+**1. Prepare & Start CrowdSec + Generate LAPI Key + Sync & Start Traefik**
 ```bash
 cp -a .env.example .env
 docker network create traefik_net || true
@@ -98,9 +98,11 @@ docker compose -f crowdsec-docker-compose.yml up -d
 sleep 10
 docker exec crowdsec cscli bouncers add traefik-bouncer
 ```
-Copy the printed **API key** into `crowdsecLapiKey:` inside [`dynamic-crowdsec.yml`](./dynamic-crowdsec.yml), **then** start Traefik *(if Traefik was already started, run `docker compose -f traefik-docker-compose.yml restart traefik`)*:
+Put the printed **API key** into `CROWDSEC_LAPI_KEY=` inside `.env`, then run [`set-env.sh`](../../scripts/set-env.sh) to automatically sync `crowdsecLapiKey` inside [`dynamic-crowdsec.yml`](./dynamic-crowdsec.yml) and start Traefik:
 ```bash
+../../scripts/set-env.sh         # Windows PowerShell: ..\..\scripts\set-env.ps1
 docker compose -f traefik-docker-compose.yml up -d
+# (If Traefik was already running: docker compose -f traefik-docker-compose.yml restart traefik)
 ```
 
 **2. Test the Security Bouncer**
