@@ -116,9 +116,7 @@ curl -i -H "Host: secure.${MY_DOMAIN}" http://127.0.0.1
 GATEWAY_IP=$(docker network inspect traefik_net --format '{{(index .IPAM.Config 0).Gateway}}')
 docker exec crowdsec cscli decisions add --ip "$GATEWAY_IP" --duration 5m
 curl -i -H "Host: secure.${MY_DOMAIN}" http://127.0.0.1   # -> Expect 403 Forbidden!
-```
 
-```bash
 # Unban when finished testing:
 docker exec crowdsec cscli decisions delete --ip "$GATEWAY_IP"
 ```
