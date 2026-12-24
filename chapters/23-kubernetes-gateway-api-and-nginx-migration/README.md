@@ -63,17 +63,22 @@ Defined in [`03-ingress-nginx-migration.yaml`](./03-ingress-nginx-migration.yaml
 
 ### Prerequisites (Before Starting)
 - **Kubernetes Cluster & Tools:** A running Kubernetes/K3s cluster with both **`kubectl`** and **`helm` v3** installed.
-- **Gateway API CRDs:** Kubernetes Gateway API CRDs (`v1.0+`) installed in the cluster before applying `Gateway` and `HTTPRoute` manifests.
+- **Gateway API CRDs:** Install the Kubernetes Gateway API CRDs **before** applying `Gateway` and `HTTPRoute`:
+  ```bash
+  kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.0/standard-install.yaml
+  ```
 
-**1. Install / Upgrade Traefik via Helm**
+**1. Install / Upgrade Traefik via Helm & Deploy Backend `whoami-service`**
+*(Both `02-httproute.yaml` and `03-ingress-nginx-migration.yaml` route to `whoami-service` from Chapter 22—apply `01-deployment.yaml` first so the backend exists!)*
 ```bash
 helm repo add traefik https://traefik.github.io/charts
 helm repo update
 helm upgrade --install traefik traefik/traefik -f traefik-helm-values.yaml
+
+kubectl apply -f ../22-kubernetes-ingressroute/01-deployment.yaml
 ```
 
 **2. Apply Gateway API & Migrated Ingress Manifests**
-*(Requires Gateway API CRDs installed in your cluster)*
 ```bash
 kubectl apply -f 01-gateway.yaml
 kubectl apply -f 02-httproute.yaml
@@ -83,6 +88,9 @@ kubectl apply -f 03-ingress-nginx-migration.yaml
 **3. Verify Routing**
 ```bash
 kubectl get gateway,httproute,ingress
+kubectl get svc traefik
+curl -i -H "Host: gateway.example.com" http://<TRAEFIK_SERVICE_IP>
+curl -i -H "Host: migrated.example.com" http://<TRAEFIK_SERVICE_IP>
 ```
 
 **4. 🔍 Inspect in Traefik Dashboard (via `kubectl port-forward`)**

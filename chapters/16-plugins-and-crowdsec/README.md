@@ -88,27 +88,35 @@ labels:
 - **Docker & Docker Compose v2**, **`curl`**, and host ports **`80`**, **`443`**, **`8080`** free.
 - Remember to generate your CrowdSec LAPI key (`docker exec crowdsec cscli bouncers add traefik-bouncer`) and paste it into `dynamic-crowdsec.yml` before starting Traefik.
 
-**1. Prepare & Start CrowdSec + Traefik Stack**
+**1. Prepare & Start CrowdSec + Generate LAPI Key + Start Traefik**
 ```bash
 cp -a .env.example .env
 docker network create traefik_net || true
 docker compose -f crowdsec-docker-compose.yml up -d
 
-# Generate a LAPI bouncer key inside CrowdSec and paste it into dynamic-crowdsec.yml (crowdsecLapiKey):
+# Wait ~10 seconds for CrowdSec LAPI to initialize, then generate a bouncer key:
+sleep 10
 docker exec crowdsec cscli bouncers add traefik-bouncer
-
+```
+Copy the printed **API key** into `crowdsecLapiKey:` inside [`dynamic-crowdsec.yml`](./dynamic-crowdsec.yml), **then** start Traefik *(if Traefik was already started, run `docker compose -f traefik-docker-compose.yml restart traefik`)*:
+```bash
 docker compose -f traefik-docker-compose.yml up -d
 ```
 
 **2. Test the Security Bouncer**
-1. Verify allowed traffic passes through:
+1. Verify allowed traffic passes through (`200 OK`):
 ```bash
-curl -i -H "Host: secure.example.com" http://127.0.0.1
+source .env
+curl -i -H "Host: secure.${MY_DOMAIN}" http://127.0.0.1
 ```
-2. Simulate a ban on your local Docker gateway IP (or test IP) inside CrowdSec and verify Traefik immediately blocks it with `403 Forbidden`:
+2. Find the `traefik_net` Docker gateway IP your local `curl` traffic comes from, ban it in CrowdSec, and verify Traefik immediately blocks it with **`403 Forbidden`**:
 ```bash
-docker exec crowdsec cscli decisions add --ip 172.17.0.1 --duration 5m
-# Or inspect active bans: docker exec crowdsec cscli decisions list
+GATEWAY_IP=$(docker network inspect traefik_net --format '{{(index .IPAM.Config 0).Gateway}}')
+docker exec crowdsec cscli decisions add --ip "$GATEWAY_IP" --duration 5m
+curl -i -H "Host: secure.${MY_DOMAIN}" http://127.0.0.1   # -> Expect 403 Forbidden!
+
+# Unban when finished testing:
+docker exec crowdsec cscli decisions delete --ip "$GATEWAY_IP"
 ```
 
 **3. 🔍 Inspect in Traefik Dashboard**

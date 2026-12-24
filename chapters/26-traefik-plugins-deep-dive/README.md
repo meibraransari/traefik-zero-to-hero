@@ -156,7 +156,8 @@ docker logs traefik 2>&1 | grep -i plugin
 
 **3. Test Both Injected Request & Response Headers**
 ```bash
-curl -i -H "Host: plugin.example.com" http://127.0.0.1
+source .env
+curl -i -H "Host: plugin.${MY_DOMAIN}" http://127.0.0.1
 ```
 **Output Expectation:**
 - In the **HTTP Response headers** (top of output), you will see:

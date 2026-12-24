@@ -100,12 +100,15 @@ docker compose -f docker-compose.yml up -d
 ```
 
 **2. Test HTTP/3 (QUIC) & Compression**
-- **Test Compression locally with `curl`:**
+- **Test Compression locally with `curl` (use a `GET` request, not `-I` HEAD, so Traefik has a response body to compress!):**
 ```bash
-curl -skI -H "Accept-Encoding: br, zstd, gzip" --resolve "http3.example.com:443:127.0.0.1" https://http3.example.com:443
+source .env
+curl -sk -D - -o /dev/null -H "Accept-Encoding: br, zstd, gzip" \
+  --resolve "http3.${MY_DOMAIN}:443:127.0.0.1" \
+  "https://http3.${MY_DOMAIN}:443"
 ```
-*(Look for `Content-Encoding: br` or `zstd` for compressible responses larger than `minResponseBodyBytes`.)*
-- **Test HTTP/3 (`h3`) in Browser:** Open Chrome/Firefox Developer Tools (`F12` → Network tab) on your HTTPS domain and check the `Protocol` column—it will switch from `h2` to **`h3`**!
+**Output Expectation:** Look for **`content-encoding: br`** (or `zstd`) AND **`alt-svc: h3=":443"; ma=86400`** advertising HTTP/3 support!
+- **Test HTTP/3 (`h3`) in Browser:** On a public domain with `443/tcp` and `443/udp` open, open Chrome/Firefox Developer Tools (`F12` → Network tab) and check the `Protocol` column—it will switch from `h2` to **`h3`**!
 
 **3. 🔍 Inspect in Traefik Dashboard**
 Open **`http://127.0.0.1:8080/dashboard/`**:

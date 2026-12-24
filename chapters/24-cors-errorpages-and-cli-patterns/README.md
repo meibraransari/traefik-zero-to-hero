@@ -95,16 +95,18 @@ docker compose -f apps-docker-compose.yml up -d
 
 **2. Test CORS Preflight (`OPTIONS`) & Custom Error Pages**
 ```bash
+source .env
+
 # Test CORS preflight response headers:
 curl -i -X OPTIONS \
-  -H "Host: spa-api.example.com" \
+  -H "Host: spa-api.${MY_DOMAIN}" \
   -H "Origin: http://localhost:3000" \
   -H "Access-Control-Request-Method: POST" \
   http://127.0.0.1
 
 # Test Custom 502 Error Page by stopping the backend temporarily:
 docker stop spa-api
-curl -i -H "Host: spa-api.example.com" http://127.0.0.1
+curl -i -H "Host: spa-api.${MY_DOMAIN}" http://127.0.0.1
 docker start spa-api
 ```
 **Output Expectation:**

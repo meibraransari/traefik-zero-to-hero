@@ -17,8 +17,9 @@ services:
     container_name: whoami-target
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=${DEFAULT_NETWORK:-traefik_net}"
       - "traefik.http.routers.whoami-target.entrypoints=web"
-      - "traefik.http.routers.whoami-target.rule=Host(`secure.example.com`)"
+      - "traefik.http.routers.whoami-target.rule=Host(`secure.${MY_DOMAIN:-example.com}`)"
       - "traefik.http.routers.whoami-target.middlewares=crowdsec-bouncer@file"
 
 networks:

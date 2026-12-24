@@ -81,12 +81,18 @@ kubectl apply -f 02-ingressroute.yaml
 kubectl apply -f 03-middleware.yaml
 ```
 
-**2. Test the IngressRoute**
-Traefik is monitoring the Kubernetes API. The moment you apply `02-ingressroute.yaml`, Traefik dynamically builds the route.
+**2. Test the `IngressRoute` (and Optional BasicAuth Middleware)**
+Find your Traefik LoadBalancer/NodePort IP with `kubectl get svc -A | grep traefik`, or forward port `8000` (`web` entrypoint) locally for a quick test:
 ```bash
-curl -H Host:k8s.example.com http://<your-cluster-ip>
+# Option A: Using Traefik Service External/Cluster IP:
+kubectl get svc -A | grep traefik
+curl -i -H "Host: k8s.example.com" http://<TRAEFIK_SERVICE_IP>
+
+# Option B (Kind / Local test without LoadBalancer): forward Traefik pod web port 8000 -> localhost:8088
+# kubectl port-forward -n kube-system deployment/traefik 8088:8000
+# curl -i -H "Host: k8s.example.com" http://127.0.0.1:8088
 ```
-You will hit your Kubernetes service smoothly, fully load-balanced across your pods!
+*(Optional BasicAuth test: uncomment lines 14–16 in [`02-ingressroute.yaml`](./02-ingressroute.yaml), run `kubectl apply -f 02-ingressroute.yaml`, and test with `curl -i -u admin:password -H "Host: k8s.example.com" http://<TRAEFIK_SERVICE_IP>`!)*
 
 **3. 🔍 Inspect in Traefik Dashboard (via `kubectl port-forward`)**
 Even on Kubernetes, Traefik exposes the exact same Dashboard! Forward the Traefik pod's admin port (`9000` in official Helm chart / `8080` in K3s) to your machine:

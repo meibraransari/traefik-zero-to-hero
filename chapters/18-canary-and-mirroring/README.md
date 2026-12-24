@@ -87,9 +87,11 @@ docker compose -f canary-docker-compose.yml up -d
 ```
 
 **2. Test Canary Traffic Splitting (and Optional Mirroring)**
-Spam a curl request to your application endpoint:
+*(Note: [`dynamic-canary.yml`](./dynamic-canary.yml) and [`dynamic-mirror.yml`](./dynamic-mirror.yml) are File Provider YAMLs using literal `app.example.com` and `mirror.example.com`—Traefik YAML files do not expand `.env` variables.)*
+
+Spam 10 `curl` requests to `app.example.com`:
 ```bash
-for i in {1..10}; do curl -s -H Host:app.example.com http://127.0.0.1 | grep Hostname; done
+for i in {1..10}; do curl -s -H "Host: app.example.com" http://127.0.0.1 | grep Hostname; done
 ```
 **Output Expectation:** Because weights are 9 (`app-v1`) and 1 (`app-v2`), roughly 90% of responses come from `app-v1` and 10% from `app-v2`!
 

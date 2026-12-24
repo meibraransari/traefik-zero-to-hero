@@ -17,8 +17,9 @@ services:
     image: traefik/whoami
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=${DEFAULT_NETWORK:-traefik_net}"
       - "traefik.http.routers.internal.entrypoints=websecure"
-      - "traefik.http.routers.internal.rule=Host(`internal-app.machine-name.ts.net`)"
+      - "traefik.http.routers.internal.rule=Host(`internal-app.${TS_DOMAIN:-machine-name.ts.net}`)"
       - "traefik.http.routers.internal.tls.certresolver=myresolver"
 
 networks:

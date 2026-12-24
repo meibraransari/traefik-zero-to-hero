@@ -60,8 +60,9 @@ Use your machine's MagicDNS name from Tailscale (e.g., `app.machine-name.ts.net`
 ```yaml
 labels:
   - "traefik.enable=true"
+  - "traefik.docker.network=${DEFAULT_NETWORK:-traefik_net}"
   - "traefik.http.routers.internal.entrypoints=websecure"
-  - "traefik.http.routers.internal.rule=Host(`internal-app.machine-name.ts.net`)"
+  - "traefik.http.routers.internal.rule=Host(`internal-app.${TS_DOMAIN:-machine-name.ts.net}`)"
   - "traefik.http.routers.internal.tls.certresolver=myresolver"
 ```
 
@@ -70,22 +71,26 @@ labels:
 ## 🚀 Demo Time: Step-by-Step Practical
 
 ### Prerequisites (Before Starting)
-- **Tailscale Running on Host:** Linux host with Tailscale installed and running so `/var/run/tailscale/tailscaled.sock` exists.
-- **Tailscale Admin Console:** Enable both **MagicDNS** and **HTTPS Certificates** for your Tailnet, and replace `machine-name.ts.net` in [`traefik-tailscale-docker-compose.yml`](./traefik-tailscale-docker-compose.yml).
+- **Tailscale Running on Host:** Linux host with Tailscale installed and running so `/var/run/tailscale/tailscaled.sock` exists *(note: Docker Desktop on Windows/macOS runs inside a Linux VM where host `/var/run/tailscale/tailscaled.sock` is not present)*.
+- **Tailscale Admin Console:** Enable both **MagicDNS** and **HTTPS Certificates** for your Tailnet.
+- **Find Your MagicDNS Domain:** Run `tailscale status` on the host to get your exact `<machine-name>.<tailnet>.ts.net` name and set `TS_DOMAIN` in `.env` (plus add a wildcard `internal-app.<TS_DOMAIN>` or Split DNS / CNAME if routing subdomains).
 - **Docker & Docker Compose v2** and free host ports **`80`**, **`443`**, **`8080`**.
 
-**1. Prepare & Start the Stack**
-*(Ensure Tailscale is running on your Linux host, `/var/run/tailscale/tailscaled.sock` exists, and MagicDNS + HTTPS Certificates are enabled in your Tailscale Admin Console. Replace `machine-name.ts.net` with your Tailnet MagicDNS name.)*
+**1. Prepare `.env` & Start the Stack**
 ```bash
 cp -a .env.example .env
+# Edit .env and set TS_DOMAIN=your-machine.your-tailnet.ts.net
 docker network create traefik_net || true
 docker compose -f traefik-tailscale-docker-compose.yml up -d
 ```
 
 **2. Test the Secret Tunnel**
-Ensure your local machine is connected to your Tailnet. 
-Navigate to `https://internal-app.machine-name.ts.net`.
-You will connect to the application over your private encrypted mesh network with a perfectly valid Let's Encrypt certificate generated dynamically by Tailscale!
+Ensure your laptop/phone is connected to the same Tailnet, then load `.env` and test (or open in your browser):
+```bash
+source .env
+curl -I "https://internal-app.${TS_DOMAIN}"
+```
+You will connect to the application over your private encrypted mesh network with a valid Let's Encrypt certificate generated dynamically by Tailscale!
 
 **3. 🔍 Inspect in Traefik Dashboard**
 Open **`http://127.0.0.1:8080/dashboard/`** (locally):

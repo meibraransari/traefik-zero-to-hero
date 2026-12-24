@@ -110,14 +110,15 @@ docker compose -f traefik-docker-compose.yml up -d
 ```
 
 **2. Test Multi-Layer Routing, Service Middleware & Tap**
-Send requests to the `/api` child route and the `/` fallback child route:
+*(Note: [`dynamic-v38-features.yml`](./dynamic-v38-features.yml) defines literal `Host(\`v38.example.com\`)` directly in the File Provider YAML.)*
 ```bash
-curl -H "Host: v38.example.com" http://127.0.0.1/api
-curl -H "Host: v38.example.com" http://127.0.0.1/
+curl -s -H "Host: v38.example.com" http://127.0.0.1/api
+curl -s -H "Host: v38.example.com" http://127.0.0.1/
+docker logs --tail 25 tap-collector
 ```
 **Output Expectation:**
-- `/api` returns headers from `app-api` including **both** `X-Gateway-Layer: parent` (from the parent router) and `X-Backend-Tier: api-service` (from the service middleware)!
-- Check `docker logs tap-collector` to see the cloned request/response payloads tapped asynchronously by Traefik v3.8's `tap` middleware!
+- `/api` echoes request headers inside `app-api`'s body including **both** `X-Gateway-Layer: parent` (from the parent router) and `X-Backend-Tier: api-service` (from the service middleware)!
+- `docker logs --tail 25 tap-collector` shows the cloned request/response audit traffic tapped asynchronously by Traefik v3.8's `tap` middleware!
 
 **3. 🔍 Inspect in Traefik Dashboard**
 Open **`http://127.0.0.1:8080/dashboard/`**:

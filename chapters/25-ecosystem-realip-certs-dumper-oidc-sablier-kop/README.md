@@ -47,7 +47,7 @@ entryPoints:
 
 Traefik stores Let's Encrypt certificates inside `acme.json` (Chapters 05 & 07). Legacy non-HTTP services—such as **Postfix/Dovecot mail servers, Mosquitto MQTT, MinIO, or Coturn**—need standard `.crt` and `.key` files instead.
 
-[`certs-dumper-docker-compose.yml`](./certs-dumper-docker-compose.yml) mounts your `acme.json` read-only (`:ro`) and exports individual files automatically:
+[`certs-dumper-docker-compose.yml`](./certs-dumper-docker-compose.yml) mounts your `acme.json` read-only (`:ro`) and exports individual files automatically *(update `../05-letsencrypt-http-challenge/acme.json` inside it if your `acme.json` came from Chapter 07 or 08)*:
 ```bash
 docker compose -f certs-dumper-docker-compose.yml up -d
 # Output appears inside ./dumped-certs/<domain>/certificate.crt & privatekey.key
@@ -59,7 +59,7 @@ docker compose -f certs-dumper-docker-compose.yml up -d
 ## 🧩 3. Lightweight Auth & Native OIDC (`Tinyauth` & `traefik-oidc-auth`)
 
 In [Chapter 14](../14-sso-forwardauth-authelia/README.md), we built a full enterprise SSO portal with **Authelia**. If you want something much lighter:
-- **Option A — Tinyauth ([`tinyauth-docker-compose.yml`](./tinyauth-docker-compose.yml)):** A single tiny container (`ghcr.io/tinyauthapp/tinyauth:v5`) with zero external database, protecting apps via Traefik's `forwardAuth` middleware (`/api/auth/traefik`).
+- **Option A — Tinyauth ([`tinyauth-docker-compose.yml`](./tinyauth-docker-compose.yml)):** A single tiny container (`ghcr.io/tinyauthapp/tinyauth:v5`) with zero external database, protecting apps via Traefik's `forwardAuth` middleware (`/api/auth/traefik`). Before booting it, set `TINYAUTH_USER` in `.env` with a real bcrypt hash (`htpasswd -nbB admin 'password'` or `docker run --rm httpd:alpine htpasswd -nbB admin 'password'`).
 - **Option B — Native OIDC Plugin (`sevensolutions/traefik-oidc-auth` or `lukaszraczylo/traefikoidc`):** Traefik itself verifies **Keycloak / Authentik / Google / Entra ID** OIDC logins directly via a middleware plugin—no extra ForwardAuth container needed!
 
 ```yaml
@@ -157,11 +157,13 @@ docker compose -f apps-docker-compose.yml up -d
 
 **2. Test Trusted IP Forwarding vs. Blocked IP**
 ```bash
+source .env
+
 # Allowed: Spoofed CDN/Proxy header from trusted local/Docker range matching 203.0.113.0/24 in trusted-office-only:
-curl -i -H "Host: realip.example.com" -H "X-Forwarded-For: 203.0.113.50" http://127.0.0.1
+curl -i -H "Host: realip.${MY_DOMAIN}" -H "X-Forwarded-For: 203.0.113.50" http://127.0.0.1
 
 # Denied (403 Forbidden): Upstream passes an untrusted external IP (198.51.100.99):
-curl -i -H "Host: realip.example.com" -H "X-Forwarded-For: 198.51.100.99" http://127.0.0.1
+curl -i -H "Host: realip.${MY_DOMAIN}" -H "X-Forwarded-For: 198.51.100.99" http://127.0.0.1
 ```
 **Output Expectation:**
 - The first request returns **`200 OK`** and `whoami` shows `X-Forwarded-For: 203.0.113.50`!

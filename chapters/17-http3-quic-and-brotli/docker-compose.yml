@@ -6,8 +6,9 @@ services:
     container_name: app-brotli
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=${DEFAULT_NETWORK:-traefik_net}"
       - "traefik.http.routers.app-brotli.entrypoints=websecure"
-      - "traefik.http.routers.app-brotli.rule=Host(`http3.$MY_DOMAIN`)"
+      - "traefik.http.routers.app-brotli.rule=Host(`http3.${MY_DOMAIN:-example.com}`)"
       - "traefik.http.routers.app-brotli.tls=true"
       - "traefik.http.routers.app-brotli.tls.certresolver=lets-encr"
       - "traefik.http.routers.app-brotli.middlewares=compress-brotli@file"

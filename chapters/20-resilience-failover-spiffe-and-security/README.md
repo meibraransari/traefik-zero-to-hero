@@ -112,14 +112,16 @@ docker compose -f traefik-docker-compose.yml up -d
 ```
 
 **2. Test Live Failover**
-Send a request (it hits `primary-app`):
+*(Note: This local lab runs `socket-proxy`, `failover`, `circuitBreaker`, and status `retry` cleanly offline; the SPIFFE block above is a reference config for clusters running a SPIRE server.)*
+
+Send a request (it hits `primary-app` and returns `X-Backend-Tier: primary`):
 ```bash
-curl -s -H "Host: resilient.example.com" http://127.0.0.1
+curl -s -H "Host: resilient.example.com" http://127.0.0.1 | grep -E "Hostname:|X-Backend-Tier:"
 ```
 Now stop `primary-app` and immediately re-run the same command:
 ```bash
 docker stop primary-app
-curl -s -H "Host: resilient.example.com" http://127.0.0.1
+curl -s -H "Host: resilient.example.com" http://127.0.0.1 | grep -E "Hostname:|X-Backend-Tier:"
 ```
 **Output Expectation:** Traefik's health check detects `primary-app` is down and automatically serves traffic from `backup-app` (`X-Backend-Tier: fallback`) with zero manual intervention!
 
@@ -128,8 +130,13 @@ Open **`http://127.0.0.1:8080/dashboard/`**:
 - Under **HTTP → Routers**, click **`resilient-router@file`** to see `resilient-retry@file` + `api-circuit-breaker@file` leading into `app-failover@file`.
 - Under **HTTP → Services**, inspect **`app-failover@file`** (type `Failover`) and **`primary-svc@file`** / **`backup-svc@file`**—while `primary-app` is stopped, watch `primary-svc@file`'s health check turn **Red** in real time while traffic continues seamlessly via `backup-svc@file`!
 
-**4. Restore & Teardown**
+**4. Restore Primary & Teardown**
 ```bash
+# Optional: bring primary-app back and watch Traefik fail back to X-Backend-Tier: primary (~5s)
+docker start primary-app
+sleep 6
+curl -s -H "Host: resilient.example.com" http://127.0.0.1 | grep -E "Hostname:|X-Backend-Tier:"
+
 docker compose -f traefik-docker-compose.yml down
 ```
 
