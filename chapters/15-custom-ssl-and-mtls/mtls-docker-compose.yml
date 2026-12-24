@@ -6,7 +6,8 @@ services:
     container_name: secure-app
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.secure-app.rule=Host(`mtls.example.com`)"
+      - "traefik.docker.network=${DEFAULT_NETWORK:-traefik_net}"
+      - "traefik.http.routers.secure-app.rule=Host(`mtls.${MY_DOMAIN:-example.com}`)"
       - "traefik.http.routers.secure-app.entrypoints=websecure"
       - "traefik.http.routers.secure-app.tls=true"
       - "traefik.http.routers.secure-app.tls.options=require-client-cert@file"
