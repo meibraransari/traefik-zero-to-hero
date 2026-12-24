@@ -80,36 +80,64 @@ labels:
 
 ### Prerequisites (Before Starting)
 - **Public Domain & Ports:** A registered domain with DNS `A` records (`auth.yourdomain.com`, `whoami.yourdomain.com`, or wildcard `*`) pointing to your public server IP, and ports **`80`**, **`443`** open on your firewall (HTTP-01 ACME).
-- **Config Setup:** Set `MY_DOMAIN` in `.env`, replace `your-email@example.com` in [`traefik.yml`](./traefik.yml), replace `example.com` in `authelia-configuration.yml` & `users_database.yml`, generate a real Argon2 password hash, and run `chmod 600 acme.json`.
-- Host ports **`80`**, **`443`**, and **`8080`** free.
+- **Host Ports Free:** **`80`**, **`443`**, and **`8080`** free.
+- **2FA App on Phone (for `two_factor` policy):** Install **Google Authenticator**, **Microsoft Authenticator**, or **Authy** (or temporarily switch `policy: two_factor` → `policy: one_factor` in [`authelia-configuration.yml`](./authelia-configuration.yml) for password-only SSO).
 
-> ⚠️ **Don't Forget — Update Domain Name & Email Before Starting:**
-> 1. **Domain Name in `.env`:** Change `MY_DOMAIN=example.com` to your real domain (and set Cloudflare credentials if using DNS-01).
-> 2. **Email in [`traefik.yml`](./traefik.yml):** Let's Encrypt rejects `@example.com` — update `email`:
+> ⚠️ **Don't Forget — Update Domain Name, Email & Authelia Config Before Starting:**
+> 1. **`.env`:** Set `MY_DOMAIN=yourdomain.com`.
+> 2. **[`traefik.yml`](./traefik.yml):** Replace `your-email@example.com` with your real email:
 > ```yaml
 > certificatesResolvers:
 >   lets-encr:
 >     acme:
 >       email: your-email@example.com   # <-- Replace with your REAL email!
 > ```
+> 3. **[`authelia-configuration.yml`](./authelia-configuration.yml):** Replace **all 4 occurrences of `example.com`** with your real domain:
+>    - `access_control.rules[0].domain`: `"whoami.yourdomain.com"`
+>    - `session.cookies[0].domain`: `'yourdomain.com'`
+>    - `session.cookies[0].authelia_url`: `'https://auth.yourdomain.com'`
+>    - `session.cookies[0].default_redirection_url`: `'https://whoami.yourdomain.com'`
+> 4. **[`users_database.yml`](./users_database.yml):** Paste a real Argon2id hash generated in Step 1 below (Authelia will reject the placeholder text!).
 
-**1. Prepare & Start the Stack**
+**1. Generate Password Hash & Start the Stack**
 ```bash
 cp -a .env.example .env
-# Edit .env (set MY_DOMAIN) and traefik.yml (replace your-email@example.com)
+# 1) Edit .env (set MY_DOMAIN=yourdomain.com)
+# 2) Edit traefik.yml (replace your-email@example.com)
+# 3) Edit authelia-configuration.yml (replace all 4 "example.com" values with your domain)
 chmod 600 acme.json
-# Generate a real Argon2id password hash and paste it into users_database.yml:
+
+# 4) Generate an Argon2id password hash and paste the "$argon2id$..." output into users_database.yml:
 docker run --rm authelia/authelia:latest authelia crypto hash generate argon2 --password 'YourStrongPassword'
-# Also replace example.com in authelia-configuration.yml & users_database.yml with your real domain!
+
 docker network create traefik_net || true
 docker compose -f traefik-docker-compose.yml up -d
 docker compose -f authelia-docker-compose.yml up -d
 ```
+*(Wait ~10 seconds and check `docker logs authelia` to verify Authelia started without YAML/hash errors!)*
 
-**2. Test the VIP SSO Experience**
-Navigate to `https://whoami.yourdomain.com`. 
-Traefik will intercept the request and redirect you to the Authelia login portal (`https://auth.yourdomain.com`).
-Log in using Authelia credentials (**Username:** `alice`, **Password:** `YourStrongPassword` — whichever password you passed to `--password` above). Authelia will drop an SSO cookie in your browser and redirect you back to the secure app. You are now authenticated globally!
+**2. Log In & Set Up Google Authenticator (2FA via `/config/notification.txt`)**
+Because this lab uses Authelia's local file notifier instead of an SMTP mail server, verification emails are written to **`/config/notification.txt`** inside the `authelia` container:
+
+1. Open **`https://whoami.yourdomain.com`** in your browser. Traefik's `authelia-auth` middleware intercepts the request and redirects you to **`https://auth.yourdomain.com`**.
+2. Sign in as **Username:** `alice`, **Password:** `YourStrongPassword` *(whatever password you passed to `--password` in Step 1)*.
+3. Because `authelia-configuration.yml` enforces `policy: two_factor`, Authelia prompts you to register a **Two-Factor Authentication (2FA)** method. Click **Not registered yet? / Register device → One-Time Password (TOTP)** (for Google Authenticator).
+4. Authelia will display: *"An email has been sent to your address to confirm your identity."* Read that verification message directly from the container:
+   ```bash
+   docker exec authelia cat /config/notification.txt
+   ```
+   *(Tip: If you clicked resend multiple times, read the newest link at the bottom with `docker exec authelia tail -n 25 /config/notification.txt`.)*
+5. Copy the one-time **confirmation link** (or code) printed inside `/config/notification.txt` and open/paste it in your browser.
+6. Authelia will display a **QR code**. Open **Google Authenticator** (or Authy) on your phone, scan the QR code, and enter the 6-digit TOTP code to finish registration.
+7. Once verified, Authelia sets your `.yourdomain.com` SSO session cookie and redirects you back to **`https://whoami.yourdomain.com`**—look at the response headers printed by `whoami` confirming SSO worked:
+   - `Remote-User: alice`
+   - `Remote-Email: alice@example.com`
+   - `Remote-Groups: admins,dev`
+
+> 🩺 **Common Authelia Gotchas (If Redirect Loops or 403 Happen):**
+> - **Infinite login redirect loop:** Check `session.cookies[0].domain` in [`authelia-configuration.yml`](./authelia-configuration.yml)—it must match your parent domain (`yourdomain.com`), not `example.com`.
+> - **`403 Forbidden` after logging in:** Check `access_control.rules[0].domain` in [`authelia-configuration.yml`](./authelia-configuration.yml)—it must match `whoami.yourdomain.com`.
+> - **Want password-only SSO (skip Google Authenticator)?** Change `policy: two_factor` → `policy: one_factor` in [`authelia-configuration.yml`](./authelia-configuration.yml) and run `docker compose -f authelia-docker-compose.yml restart authelia`.
 
 **3. 🔍 Inspect in Traefik Dashboard**
 Open **`http://127.0.0.1:8080/dashboard/`**:
