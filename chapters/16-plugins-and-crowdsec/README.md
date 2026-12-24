@@ -122,11 +122,11 @@ docker exec crowdsec cscli decisions delete --ip "$GATEWAY_IP"
 ```
 
 **3. 🔍 Inspect in Traefik Dashboard**
-```bash
+
 Open **`http://127.0.0.1:8080/dashboard/`**:
 - Under **Overview → Features / Plugins**, verify the `crowdsec` plugin loaded cleanly (no startup error).
 - Under **HTTP → Middlewares**, inspect **`crowdsec-bouncer@file`** (type `Plugin`) and click **`whoami-target@docker`** under **HTTP → Routers** to verify the plugin middleware is attached.
-```
+
 
 **4. Teardown**
 ```bash
