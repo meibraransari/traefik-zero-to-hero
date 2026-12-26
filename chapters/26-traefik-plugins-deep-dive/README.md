@@ -210,4 +210,6 @@ docker compose -f traefik-docker-compose.yml down
 
 ---
 
-[⬅️ Chapter 25 — Ecosystem Power-Ups](../25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md) | [🏠 Master Index](../../README.md) | [🛡️ Chapter 16 — CrowdSec Bouncer Plugin](../16-plugins-and-crowdsec/README.md)
+> 🎓 **Congratulations — End of Core Curriculum (Chapter 26 Complete)!** You've finished all chapters (`00` → `26`). Want to test your skills with real-world scenarios? Try the optional [🏋️ Challenges & Final Capstone](../../CHALLENGES.md).
+
+[⬅️ Chapter 25 — Ecosystem Power-Ups](../25-ecosystem-realip-certs-dumper-oidc-sablier-kop/README.md) | [🏠 Master Index](../../README.md)
